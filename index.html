@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Iron Gate</title>
+<meta name="claude:search" content="Iron Gate is a gamified calisthenics workout app for muscle growth with a pull-up bar and gymnastic rings. Each day you pick one of three equal quests, log reps and reps in reserve, and the app adjusts sets, reps and exercise tiers from your results. It looks like a dark game status screen with blue glowing panels, XP, levels and E to S ranks, like an RPG fitness tracker.">
+<meta name="theme-color" content="#05070f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Iron Gate">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#04060d;--p:#0a1124;--p2:#0f1932;--line:#1c2f5c;--blue:#3b82ff;--cy:#62d4ff;--ink:#e8effd;--mute:#93a3c4;--ok:#3ee6a3;--bad:#ff5f7e;--hd:'Chakra Petch',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--hd);font-weight:700;line-height:1.1;margin:0;text-shadow:0 0 14px rgba(98,212,255,.35)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:5;background:linear-gradient(#04060d,#04060dee);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
+.top .row{display:flex;align-items:center;gap:12px;max-width:760px;margin:0 auto}
+.brand{font-family:var(--hd);font-size:20px;letter-spacing:.02em}
+.lvl{margin-left:auto;text-align:right;font-size:13px;color:var(--mute)}
+.lvl b{display:block;color:var(--ink);font-family:var(--hd);font-size:18px}
+.xpbar{height:6px;border-radius:3px;background:#101a33;max-width:760px;margin:8px auto 0;overflow:hidden}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cy));box-shadow:0 0 10px var(--cy)}
+.emb{width:44px;height:44px;flex:none}
+main{max-width:760px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.card{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 14px;box-shadow:0 0 22px rgba(59,130,255,.10),inset 0 1px 0 rgba(98,212,255,.06)}
+.card h2{font-size:22px;margin-bottom:6px}
+.card h3{font-size:17px}
+.mute{color:var(--mute)}.small{font-size:13px}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mute);margin:2px 4px 2px 0}
+.pill.on{border-color:var(--cy);color:var(--ink);box-shadow:0 0 10px rgba(98,212,255,.3)}
+.pill.bad{border-color:var(--bad);color:var(--bad)}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--blue);background:#10224a;color:var(--ink);font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue);box-shadow:0 0 18px rgba(59,130,255,.45)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--mute)}
+.btn.bad{border-color:var(--bad);background:transparent;color:var(--bad)}
+.btn.wide{width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#060a16f2;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs button{min-height:56px;background:none;border:0;color:var(--mute);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--cy);text-shadow:0 0 10px rgba(98,212,255,.6)}
+.bar{height:8px;border-radius:4px;background:#121d3a;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.field{display:grid;gap:4px;margin:10px 0}
+.field label{font-size:14px;color:var(--mute)}
+input[type=number],input[type=text],select,textarea{min-height:44px;font-size:16px;background:#071025;border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:90px;font:13px/1.4 ui-monospace,monospace}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{text-align:left;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#071025;color:var(--mute)}
+.chip[aria-pressed=true]{border-color:var(--cy);color:var(--ink);background:#0d2148;box-shadow:0 0 10px rgba(98,212,255,.25)}
+.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.seg button{min-height:40px;border-radius:8px;border:1px solid var(--line);background:#071025;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#0d2148;border:1px solid var(--cy);padding:10px 16px;border-radius:10px;z-index:20;box-shadow:0 0 20px rgba(98,212,255,.35);max-width:90vw}
+.modal{position:fixed;inset:0;background:rgba(2,4,10,.78);z-index:30;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .card{max-width:520px;width:100%;max-height:86vh;overflow:auto;border-color:var(--cy);box-shadow:0 0 40px rgba(98,212,255,.25)}
+.banner{background:#2a0c18;border:1px solid var(--bad);border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+</style>
+<header class="top"><div class="row" id="hdr"><span class="brand">Iron Gate</span></div><div class="xpbar"><i id="xpfill" style="width:0"></i></div></header>
+
+<style>
+.q{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:10px;background:var(--p2)}
+.q.short{border-color:var(--cy);box-shadow:0 0 16px rgba(98,212,255,.2)}
+.q .hd{display:flex;align-items:baseline;gap:10px}
+.q .dur{margin-left:auto;font-family:var(--hd);font-size:22px;color:var(--cy)}
+.q ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}
+.blk{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.blk>.t{padding:8px 12px;background:#0d1834;font-size:13px;color:var(--cy);display:flex;gap:8px}
+.ex{padding:10px 12px;border-top:1px solid #142347}
+.ex .nm{font-weight:600}
+.set{display:grid;grid-template-columns:2.6em minmax(0,1fr) 4.2em 4.6em 4.4em;gap:6px;align-items:center;padding:6px 12px;border-top:1px solid #101d3d}
+.set .tg{font-size:13px;color:var(--mute)}
+.set input,.set select{min-height:40px;padding:4px 6px;text-align:center}
+.set .ok{min-height:40px;border-radius:8px;border:1px solid var(--blue);background:#10224a;color:var(--ink);font-size:14px}
+.set.done{background:rgba(62,230,163,.06)}
+.set.done .ok{border-color:var(--ok);color:var(--ok);background:transparent}
+.set.skip{opacity:.5}
+.cal{padding:8px 12px;background:rgba(98,212,255,.06);border-top:1px solid #142347;font-size:13px}
+.cal .grid2{margin-top:6px}
+.rest{position:fixed;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:7;max-width:736px;margin:0 auto;background:#0b1a3c;border:1px solid var(--cy);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 0 24px rgba(98,212,255,.3)}
+.rest b{font-family:var(--hd);font-size:26px;color:var(--cy);min-width:3.2ch}
+.rest .btn{min-height:40px;padding:6px 12px}
+.sk{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #142347}
+.sk:first-of-type{border-top:0}
+.ladder{margin:6px 0 4px 56px;font-size:13px}
+.ladder div{padding:3px 0;color:var(--mute)}
+.ladder div.cur{color:var(--ink);font-weight:600}
+.ladder div.lock{opacity:.45}
+.mrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.mrow .bar{height:12px;position:relative}
+.mrow .bar s{position:absolute;top:0;bottom:0;width:2px;background:var(--cy)}
+details summary{cursor:pointer;min-height:36px;display:flex;align-items:center}
+.cue{font-size:13px;color:var(--mute);margin:4px 0 0;padding-left:16px}
+</style>
+<main id="app"><div class="card"><h2>Loading</h2><p class="mute">Opening your status window.</p></div></main>
+<div id="restbox"></div>
+<nav class="tabs" id="tabs"></nav>
+<div id="overlay"></div>
+
+<script>/* Iron Gate engine — see SPEC.md. Pure and deterministic: no DOM, no Date.now, no Math.random. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.GymEngine = api;
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  // ---------------------------------------------------------------- constants
+  const CONFIG = Object.freeze({
+    REP_MIN: 8, REP_MAX: 20,
+    RIR_SET: 2, RIR_LAST: 1, RIR_EASY: 3,
+    RIR_BIAS_DEFAULT: 1, BIAS_ALPHA: 0.5,
+    EWMA_ALPHA: 0.5, LOW_READINESS_WEIGHT: 0.5, DELOAD_WEIGHT: 0.5,
+    NOISE: 0.10, SET_FATIGUE: 0.92,
+    MAX_SETS_PER_EXERCISE: 5,
+    START_WEEKLY_SETS: 10, RAMP_STEP: 2, RAMP_EVERY: 2, VOLUME_CAP: 20,
+    MAINT_FRACTION_YOUNG: 1 / 3, MAINT_FRACTION_OLD: 1 / 2, MAINT_OLD_AGE: 60, MAINT_FLOOR: 3,
+    SEC_PER_REP: 3, SETUP_SEC: 10, REST_SEC: 90, PAIR_TRANSITION_SEC: 15, DROP_TRANSITION_SEC: 10,
+    WARMUP_MIN: 5, SESSION_CAP_MIN: 60, SHORT_OPTION_MAX_MIN: 35, RAMP_TIME_LIMIT_MIN: 50,
+    MIN_PATTERN_SETS: 2, MIN_PATTERN_FLOOR_TARGET: 6,
+    DELOAD_SET_FACTOR: 0.5,
+    STALL_MUSCLES_FOR_DELOAD: 3, READINESS_LOW: 2.5, READINESS_DELOAD: 2.0,
+    MICRO_SESSIONS: 3, MICRO_MAX_DAYS: 9,
+    BUILD_WEEKS_DEFAULT: 5, BUILD_WEEKS_MIN: 4, BUILD_WEEKS_MAX: 6,
+    CARRY_MAX: 2,
+    XP_SESSION: 100, XP_PER_LOGGED_SET: 5, XP_CALIBRATION: 30, XP_SIDE_QUEST: 15, XP_MICRO_COMPLETE: 50,
+    DROP_FATIGUE: 0.6, MIN_TARGET: 3, MIN_DROP_TARGET: 5,
+    SCHEMA_VERSION: 1
+  });
+
+  const MUSCLES = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'abs'];
+  const EQUIPMENT = ['bar', 'rings', 'floor', 'wall', 'step', 'chair', 'anchor'];
+  const ALWAYS_EQUIP = ['floor', 'wall'];
+  const PATTERN_SPEC = {
+    vertical_pull: { muscles: { back: 1, biceps: 0.5 }, kind: 'compound', antagonists: ['vertical_push', 'overhead_push'], calibrationSafe: false },
+    horizontal_pull: { muscles: { back: 1, biceps: 0.5, shoulders: 0.5 }, kind: 'compound', antagonists: ['horizontal_push', 'overhead_push'], calibrationSafe: true },
+    vertical_push: { muscles: { chest: 1, triceps: 1, shoulders: 0.5 }, kind: 'compound', antagonists: ['vertical_pull'], calibrationSafe: false },
+    horizontal_push: { muscles: { chest: 1, triceps: 0.5, shoulders: 0.5 }, kind: 'compound', antagonists: ['horizontal_pull'], calibrationSafe: true },
+    overhead_push: { muscles: { shoulders: 1, triceps: 0.5 }, kind: 'compound', antagonists: ['vertical_pull', 'horizontal_pull'], calibrationSafe: false },
+    biceps_iso: { muscles: { biceps: 1 }, kind: 'isolation', antagonists: ['triceps_iso'], calibrationSafe: true },
+    triceps_iso: { muscles: { triceps: 1 }, kind: 'isolation', antagonists: ['biceps_iso'], calibrationSafe: true },
+    squat: { muscles: { quads: 1, glutes: 0.5 }, kind: 'compound', antagonists: ['leg_curl'], calibrationSafe: true },
+    hip_extension: { muscles: { glutes: 1, hamstrings: 0.5 }, kind: 'compound', antagonists: [], calibrationSafe: true },
+    leg_curl: { muscles: { hamstrings: 1 }, kind: 'isolation', antagonists: ['squat'], calibrationSafe: false },
+    calves: { muscles: { calves: 1 }, kind: 'isolation', antagonists: [], calibrationSafe: true },
+    core: { muscles: { abs: 1 }, kind: 'isolation', antagonists: [], calibrationSafe: false }
+  };
+  const PATTERN_IDS = Object.keys(PATTERN_SPEC);
+  const RANKS = ['E', 'D', 'C', 'B', 'A', 'S'];
+  const RANK_THRESHOLDS = [0.15, 0.30, 0.45, 0.60, 0.80];
+
+  const SIDE_QUEST_POOL = [
+    { id: 'dead_hang', title: 'Dead hang: 60 s total, any number of holds', xp: CONFIG.XP_SIDE_QUEST },
+    { id: 'scap_pulls', title: 'Scapular pulls on the bar: 2 x 10', xp: CONFIG.XP_SIDE_QUEST },
+    { id: 'walk', title: 'Walk for 20 minutes', xp: CONFIG.XP_SIDE_QUEST },
+    { id: 'hip_mobility', title: 'Hip and ankle mobility: 5 minutes', xp: CONFIG.XP_SIDE_QUEST },
+    { id: 'wrist_prep', title: 'Wrist prep before push work: 2 minutes', xp: CONFIG.XP_SIDE_QUEST },
+    { id: 'thoracic', title: 'Upper-back mobility: 5 minutes', xp: CONFIG.XP_SIDE_QUEST },
+    { id: 'ring_support', title: 'Ring support practice: 3 x 10 s, easy', xp: CONFIG.XP_SIDE_QUEST },
+    { id: 'stairs', title: 'Take the stairs: 5 flights today', xp: CONFIG.XP_SIDE_QUEST },
+    { id: 'stretch_lower', title: 'Hamstring and calf stretch: 5 minutes', xp: CONFIG.XP_SIDE_QUEST },
+    { id: 'sleep_window', title: 'Lights out on time tonight', xp: CONFIG.XP_SIDE_QUEST }
+  ];
+
+  // ---------------------------------------------------------------- utilities
+  const clone = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+  function fnv1a(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return h >>> 0;
+  }
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function parseDateKey(k) {
+    if (typeof k !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(k)) throw new Error('Bad dateKey: ' + k);
+    const [y, m, d] = k.split('-').map(Number);
+    return Date.UTC(y, m - 1, d) / 86400000;
+  }
+  const daysBetween = (a, b) => parseDateKey(b) - parseDateKey(a);
+  const mean = (arr) => (arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : NaN);
+
+  // ---------------------------------------------------------------- library helpers
+  function getPattern(lib, pid) {
+    const p = lib.patterns.find((x) => x.id === pid);
+    if (!p) throw new Error('Unknown pattern ' + pid);
+    return p;
+  }
+  function tierObj(pattern, tier) { return pattern.tiers.find((t) => t.tier === tier) || null; }
+  function hasEquip(state, ex) {
+    return ex.equipment.every((e) => ALWAYS_EQUIP.includes(e) || state.profile.equipment.includes(e));
+  }
+  function usableExercises(state, pattern, tier) {
+    const t = tierObj(pattern, tier);
+    return t ? t.exercises.filter((ex) => hasEquip(state, ex)) : [];
+  }
+  function usableTiers(state, pattern) {
+    return pattern.tiers.filter((t) => t.exercises.some((ex) => hasEquip(state, ex))).map((t) => t.tier);
+  }
+  function findExercise(lib, exId) {
+    for (const p of lib.patterns) for (const t of p.tiers) for (const ex of t.exercises) {
+      if (ex.id === exId) return { pattern: p, tier: t.tier, ex };
+    }
+    return null;
+  }
+  function primaryMuscles(pattern) { return Object.keys(pattern.muscles).filter((m) => pattern.muscles[m] === 1); }
+  function patternHasEnabledMuscle(state, pattern) {
+    return Object.keys(pattern.muscles).some((m) => state.profile.enabledMuscles.includes(m));
+  }
+  /** product of stepRatio for tiers in (fromTier, toTier] — capacity multiplier when moving up */
+  function ratioBetween(pattern, fromTier, toTier) {
+    let r = 1;
+    for (let t = fromTier + 1; t <= toTier; t++) {
+      const to = tierObj(pattern, t);
+      r *= to && isNum(to.stepRatio) ? to.stepRatio : 0.6;
+    }
+    return r;
+  }
+  function nextUsableTier(state, pattern, tier, dir) {
+    const list = usableTiers(state, pattern);
+    if (dir > 0) return list.find((t) => t > tier) ?? null;
+    const lower = list.filter((t) => t < tier);
+    return lower.length ? lower[lower.length - 1] : null;
+  }
+  function antagonistsOf(lib, a, b) {
+    const pa = getPattern(lib, a), pb = getPattern(lib, b);
+    const listed = (pa.antagonists || []).includes(b) || (pb.antagonists || []).includes(a);
+    const sharePrimary = primaryMuscles(pa).some((m) => primaryMuscles(pb).includes(m));
+    return listed && !sharePrimary;
+  }
+
+  // ---------------------------------------------------------------- library validation
+  function validateLibrary(lib) {
+    const errors = [];
+    const err = (m) => errors.push(m);
+    if (!lib || typeof lib !== 'object') return { ok: false, errors: ['library is not an object'] };
+    if (lib.version !== 1) err('version must be 1');
+    if (JSON.stringify(lib.muscles) !== JSON.stringify(MUSCLES)) err('muscles list must equal SPEC 2.1');
+    if (JSON.stringify(lib.equipment) !== JSON.stringify(EQUIPMENT)) err('equipment list must equal SPEC 2.2');
+    if (!Array.isArray(lib.patterns)) return { ok: false, errors: errors.concat('patterns must be an array') };
+    const ids = lib.patterns.map((p) => p.id);
+    if (ids.length !== PATTERN_IDS.length || PATTERN_IDS.some((id) => !ids.includes(id))) err('patterns must be exactly the 12 SPEC ids');
+    const exIds = new Set();
+    const probe = { profile: { equipment: ['bar', 'rings', 'floor', 'wall', 'step', 'chair'] } };
+    for (const p of lib.patterns) {
+      const spec = PATTERN_SPEC[p.id];
+      if (!spec) { err('unknown pattern ' + p.id); continue; }
+      if (JSON.stringify(sortObj(p.muscles)) !== JSON.stringify(sortObj(spec.muscles))) err(p.id + ': muscle map differs from SPEC');
+      if (p.kind !== spec.kind) err(p.id + ': kind must be ' + spec.kind);
+      if (!Array.isArray(p.antagonists) || JSON.stringify([...p.antagonists].sort()) !== JSON.stringify([...spec.antagonists].sort())) err(p.id + ': antagonists differ from SPEC');
+      if (p.calibrationSafe !== spec.calibrationSafe) err(p.id + ': calibrationSafe differs from SPEC');
+      if (!Array.isArray(p.tiers) || p.tiers.length < 5 || p.tiers.length > 9) { err(p.id + ': needs 5-9 tiers'); continue; }
+      p.tiers.forEach((t, i) => {
+        if (t.tier !== i + 1) err(p.id + ': tier numbers must be 1..n in order');
+        if (i === 0 && t.stepRatio !== null) err(p.id + ': tier 1 stepRatio must be null');
+        if (i > 0 && !(isNum(t.stepRatio) && t.stepRatio > 0.3 && t.stepRatio < 0.95)) err(p.id + ' tier ' + t.tier + ': stepRatio must be in (0.3, 0.95)');
+        if (!Array.isArray(t.exercises) || t.exercises.length < 1 || t.exercises.length > 3) err(p.id + ' tier ' + t.tier + ': 1-3 exercises');
+        (t.exercises || []).forEach((ex) => {
+          if (!/^[a-z0-9_]+$/.test(ex.id || '')) err('bad exercise id ' + ex.id);
+          if (exIds.has(ex.id)) err('duplicate exercise id ' + ex.id);
+          exIds.add(ex.id);
+          if (!ex.name) err(ex.id + ': name missing');
+          if (!Array.isArray(ex.equipment) || ex.equipment.some((e) => !EQUIPMENT.includes(e))) err(ex.id + ': bad equipment');
+          if (typeof ex.unilateral !== 'boolean' || typeof ex.lengthened !== 'boolean') err(ex.id + ': unilateral/lengthened must be boolean');
+          if (!Array.isArray(ex.cues) || ex.cues.length < 1 || ex.cues.length > 3 || ex.cues.some((c) => typeof c !== 'string' || c.length > 80)) err(ex.id + ': 1-3 cues, each <= 80 chars');
+        });
+      });
+      if (usableTiers(probe, p).length < 4) err(p.id + ': needs >= 4 usable tiers without anchor');
+    }
+    return { ok: errors.length === 0, errors };
+  }
+  function sortObj(o) { const r = {}; Object.keys(o || {}).sort().forEach((k) => { r[k] = o[k]; }); return r; }
+
+  // ---------------------------------------------------------------- state
+  function createState(profile, lib) {
+    const v = validateLibrary(lib);
+    if (!v.ok) throw new Error('Invalid library: ' + v.errors.join('; '));
+    profile = profile || {};
+    const equipment = Array.from(new Set([...(profile.equipment || []), ...ALWAYS_EQUIP])).filter((e) => EQUIPMENT.includes(e));
+    const enabled = (profile.enabledMuscles || MUSCLES).filter((m) => MUSCLES.includes(m));
+    const buildWeeks = clamp(Math.round(isNum(profile.buildWeeks) ? profile.buildWeeks : CONFIG.BUILD_WEEKS_DEFAULT), CONFIG.BUILD_WEEKS_MIN, CONFIG.BUILD_WEEKS_MAX);
+    const base = {};
+    MUSCLES.forEach((m) => { base[m] = enabled.includes(m) ? CONFIG.START_WEEKLY_SETS : 0; });
+    return {
+      schemaVersion: CONFIG.SCHEMA_VERSION,
+      profile: { name: profile.name || 'Player', age: isNum(profile.age) ? profile.age : null, equipment, enabledMuscles: enabled, buildWeeks },
+      xp: 0, level: 1, streak: 0,
+      needsPlacement: true, pendingMesoStart: false,
+      calibration: { bias: CONFIG.RIR_BIAS_DEFAULT, samples: [] },
+      patterns: {},
+      volume: { base, focusW: {} },
+      meso: { index: 1, focus: [], buildWeeks, week: 0, phase: 'build', postDeload: false, reactive: false, rampSnap: null, rampCuts: [] },
+      micro: newMicro(1, false),
+      log: [],
+      placements: [],
+      sideQuestLog: {},
+      lastSessionDate: null
+    };
+  }
+  function newMicro(index, deload) {
+    return { index, startDate: null, sessionsDone: 0, deload: !!deload, carry: {}, cuts: [], readiness: [], plan: null };
+  }
+
+  function usablePatterns(state, lib) {
+    return lib.patterns
+      .filter((p) => patternHasEnabledMuscle(state, p))
+      .filter((p) => {
+        const ps = state.patterns[p.id];
+        if (ps) return usableExercises(state, p, ps.tier).length > 0;
+        return usableTiers(state, p).length > 0;
+      })
+      .map((p) => p.id);
+  }
+
+  // ---------------------------------------------------------------- progress / ranks / levels
+  function patternProgress(state, lib, pid) {
+    const ps = state.patterns[pid];
+    if (!ps) return 0;
+    const n = getPattern(lib, pid).tiers.length;
+    return clamp((ps.tier - 1 + Math.min(ps.C, CONFIG.REP_MAX) / CONFIG.REP_MAX) / n, 0, 1);
+  }
+  function rankFromProgress(p) {
+    let i = 0;
+    while (i < RANK_THRESHOLDS.length && p >= RANK_THRESHOLDS[i]) i++;
+    return RANKS[i];
+  }
+  function xpForLevel(n) { return 50 * n * (n - 1); }
+  function levelFromXp(xp) {
+    let n = 1;
+    while (xpForLevel(n + 1) <= xp) n++;
+    return n;
+  }
+  function overallRank(state, lib) {
+    const ids = usablePatterns(state, lib).filter((id) => state.patterns[id]);
+    return rankFromProgress(ids.length ? mean(ids.map((id) => patternProgress(state, lib, id))) : 0);
+  }
+
+  // ---------------------------------------------------------------- volume planning
+  function maintFraction(state) {
+    return isNum(state.profile.age) && state.profile.age >= CONFIG.MAINT_OLD_AGE ? CONFIG.MAINT_FRACTION_OLD : CONFIG.MAINT_FRACTION_YOUNG;
+  }
+  function weeklyTargets(state, lib) {
+    const T = {};
+    const focus = state.meso.focus || [];
+    MUSCLES.forEach((m) => {
+      if (!state.profile.enabledMuscles.includes(m)) { T[m] = 0; return; }
+      const base = state.volume.base[m] || 0;
+      if (!focus.length) T[m] = base;
+      else if (focus.includes(m)) T[m] = isNum(state.volume.focusW[m]) ? state.volume.focusW[m] : base;
+      else T[m] = Math.max(CONFIG.MAINT_FLOOR, Math.round(base * maintFraction(state)));
+    });
+    return T;
+  }
+  // Allocation order: muscles whose primary patterns also give secondary credit to smaller muscles come first.
+  const ALLOC_ORDER = ['back', 'chest', 'quads', 'glutes', 'hamstrings', 'shoulders', 'triceps', 'biceps', 'calves', 'abs'];
+  function allocatePatterns(state, lib, T) {
+    const usable = usablePatterns(state, lib).filter((id) => state.patterns[id]);
+    const x = {};
+    usable.forEach((id) => { x[id] = 0; });
+    const maxWeekly = CONFIG.MAX_SETS_PER_EXERCISE * CONFIG.MICRO_SESSIONS;
+    const deficit = (m) => (T[m] || 0) - usable.reduce((s, id) => s + x[id] * (getPattern(lib, id).muscles[m] || 0), 0);
+    // 1. every usable compound pattern whose primary muscle has a building-level target gets a 2-set floor (variety, frequency)
+    usable.forEach((id) => {
+      const p = getPattern(lib, id);
+      if (p.kind === 'compound' && primaryMuscles(p).some((m) => (T[m] || 0) >= CONFIG.MIN_PATTERN_FLOOR_TARGET)) x[id] = CONFIG.MIN_PATTERN_SETS;
+    });
+    // 2. fill each muscle's remaining deficit round-robin over the patterns where it is primary
+    for (const m of ALLOC_ORDER) {
+      const cands = usable.filter((id) => getPattern(lib, id).muscles[m] === 1);
+      for (let guard = 0; guard < 60 && deficit(m) > 0.25; guard++) {
+        const open = cands.filter((id) => x[id] < maxWeekly);
+        if (!open.length) break;
+        open.sort((a, b) => x[a] - x[b] ||
+          (getPattern(lib, a).kind === 'compound' ? 0 : 1) - (getPattern(lib, b).kind === 'compound' ? 0 : 1) ||
+          PATTERN_IDS.indexOf(a) - PATTERN_IDS.indexOf(b));
+        x[open[0]] += 1;
+      }
+    }
+    // 3. a used pattern gets at least 2 weekly sets so it appears in 2 sessions
+    Object.keys(x).forEach((id) => { if (x[id] === 1) x[id] = CONFIG.MIN_PATTERN_SETS; if (!x[id]) delete x[id]; });
+    return x;
+  }
+  function splitSessions(x) {
+    const S = CONFIG.MICRO_SESSIONS;
+    const sessions = Array.from({ length: S }, () => ({}));
+    const total = (s) => Object.values(s).reduce((a, b) => a + b, 0);
+    const ids = Object.keys(x).sort((a, b) => x[b] - x[a] || PATTERN_IDS.indexOf(a) - PATTERN_IDS.indexOf(b));
+    for (const id of ids) {
+      const n = x[id];
+      const base = Math.floor(n / S);
+      let rem = n % S;
+      if (base > 0) sessions.forEach((s) => { s[id] = base; });
+      const used = new Set();
+      while (rem > 0) {
+        let bestI = -1;
+        for (let i = 0; i < S; i++) {
+          if (used.has(i)) continue;
+          if ((sessions[i][id] || 0) >= CONFIG.MAX_SETS_PER_EXERCISE) continue;
+          if (bestI < 0 || total(sessions[i]) < total(sessions[bestI])) bestI = i;
+        }
+        if (bestI < 0) break;
+        sessions[bestI][id] = (sessions[bestI][id] || 0) + 1;
+        used.add(bestI);
+        rem--;
+      }
+    }
+    return sessions;
+  }
+  function planMicro(state, lib) {
+    const targets = weeklyTargets(state, lib);
+    const weekly = allocatePatterns(state, lib, targets);
+    return { targets, weekly, sessions: splitSessions(weekly) };
+  }
+
+  // ---------------------------------------------------------------- targets
+  function sessionMode(state) {
+    if (state.micro.deload) return 'deload';
+    if (state.meso.postDeload) return 'easy';
+    return 'normal';
+  }
+  function rirFor(mode, k, n) {
+    if (mode !== 'normal') return CONFIG.RIR_EASY;
+    return k === n ? CONFIG.RIR_LAST : CONFIG.RIR_SET;
+  }
+  function patternTargets(state, pid, nMain, mode) {
+    const ps = state.patterns[pid];
+    const out = [];
+    const holdOk = ps.hold && ps.lastTargets && ps.lastMode === mode && mode !== 'deload';
+    for (let k = 1; k <= nMain; k++) {
+      const rir = rirFor(mode, k, nMain);
+      let t = Math.round(ps.C * Math.pow(CONFIG.SET_FATIGUE, k - 1) - rir);
+      const last = ps.lastTargets && isNum(ps.lastTargets[k - 1]) ? ps.lastTargets[k - 1] : null;
+      if (holdOk && last !== null) t = last;
+      else if (last !== null && mode !== 'deload') t = Math.min(t, last + 1);
+      t = clamp(t, CONFIG.MIN_TARGET, CONFIG.REP_MAX);
+      out.push({ setIndex: k, targetReps: t, targetRir: rir });
+    }
+    return out;
+  }
+  function dropInfo(state, lib, pid) {
+    const p = getPattern(lib, pid);
+    const ps = state.patterns[pid];
+    const lower = nextUsableTier(state, p, ps.tier, -1);
+    if (lower === null) return null;
+    const ex = usableExercises(state, p, lower)[0];
+    const capLower = ps.C / ratioBetween(p, lower, ps.tier);
+    const target = Math.max(CONFIG.MIN_DROP_TARGET, Math.min(CONFIG.REP_MAX, Math.round(capLower * CONFIG.DROP_FATIGUE - 1)));
+    return { exerciseId: ex.id, tier: lower, targetReps: target, targetRir: CONFIG.RIR_LAST, unilateral: ex.unilateral };
+  }
+
+  // ---------------------------------------------------------------- quest construction
+  /** Carry trimmed so the shortest layout of the session still fits SESSION_CAP_MIN (deterministic, no RNG). */
+  function effectiveCarry(state, lib) {
+    const carry = clone(state.micro.carry || {});
+    if (state.micro.deload) return {};
+    for (let guard = 0; guard < 40; guard++) {
+      const keys = Object.keys(carry).filter((k) => carry[k] > 0 && state.patterns[k]);
+      if (!keys.length) return {};
+      const counts = rawSessionCounts(state, lib, carry);
+      const ordered = orderPatterns(state, lib, Object.keys(counts));
+      const calPid = calibrationPattern(state, lib, ordered);
+      const mins = optionMinutes(lib, layoutToBlocks(state, lib, ordered, counts, shortLayout(state, lib, ordered, counts, calPid), calPid));
+      if (mins <= CONFIG.SESSION_CAP_MIN) return carry;
+      keys.sort((a, b) => carry[b] - carry[a] || PATTERN_IDS.indexOf(b) - PATTERN_IDS.indexOf(a));
+      carry[keys[0]] -= 1;
+      if (!carry[keys[0]]) delete carry[keys[0]];
+    }
+    return carry;
+  }
+  function sessionCounts(state, lib) { return rawSessionCounts(state, lib, effectiveCarry(state, lib)); }
+  function rawSessionCounts(state, lib, carry) {
+    const idx = state.micro.sessionsDone;
+    const plan = state.micro.plan;
+    const base = (plan && plan.sessions[idx]) || {};
+    const counts = {};
+    Object.keys(base).forEach((pid) => {
+      if (!state.patterns[pid]) return;
+      let n = base[pid];
+      if (state.micro.deload) n = Math.ceil(n * CONFIG.DELOAD_SET_FACTOR);
+      counts[pid] = n;
+    });
+    if (!state.micro.deload) {
+      Object.keys(carry || {}).forEach((pid) => {
+        if (!state.patterns[pid]) return;
+        counts[pid] = Math.min(CONFIG.MAX_SETS_PER_EXERCISE + CONFIG.CARRY_MAX, (counts[pid] || 0) + carry[pid]);
+      });
+    }
+    Object.keys(counts).forEach((pid) => { if (!counts[pid]) delete counts[pid]; });
+    return counts;
+  }
+  function orderPatterns(state, lib, pids) {
+    const focus = state.meso.focus || [];
+    const score = (pid) => {
+      const p = getPattern(lib, pid);
+      const isFocus = primaryMuscles(p).some((m) => focus.includes(m)) ? 0 : 1;
+      const comp = p.kind === 'compound' ? 0 : 1;
+      return isFocus * 100 + comp * 10;
+    };
+    return [...pids].sort((a, b) => score(a) - score(b) || PATTERN_IDS.indexOf(a) - PATTERN_IDS.indexOf(b));
+  }
+  function calibrationPattern(state, lib, ordered) {
+    if (state.micro.deload || state.micro.sessionsDone !== 0) return null;
+    return ordered.find((pid) => getPattern(lib, pid).calibrationSafe) || null;
+  }
+  function buildItem(state, lib, pid, n, layout, exerciseId, calPid) {
+    const p = getPattern(lib, pid);
+    const ps = state.patterns[pid];
+    const mode = sessionMode(state);
+    const useDrop = layout === 'drop';
+    const nMain = useDrop ? n - 1 : n;
+    const sets = patternTargets(state, pid, nMain, mode).map((s) => ({ ...s, calibration: pid === calPid && s.setIndex === nMain }));
+    const ex = usableExercises(state, p, ps.tier).find((e) => e.id === exerciseId) || usableExercises(state, p, ps.tier)[0];
+    let drop = null;
+    if (useDrop) {
+      const di = dropInfo(state, lib, pid);
+      drop = { exerciseId: di.exerciseId, tier: di.tier, targetReps: di.targetReps, targetRir: di.targetRir };
+    }
+    return { patternId: pid, exerciseId: ex.id, tier: ps.tier, sets, drop };
+  }
+  function canDrop(state, lib, pid, n, calPid) {
+    if (state.micro.deload || n < 2 || pid === calPid) return false;
+    const ps = state.patterns[pid];
+    if (ps.tier < 2) return false;
+    return dropInfo(state, lib, pid) !== null;
+  }
+  function workSec(lib, exerciseId, reps) {
+    const f = findExercise(lib, exerciseId);
+    const uni = f && f.ex.unilateral ? 2 : 1;
+    return CONFIG.SETUP_SEC + reps * CONFIG.SEC_PER_REP * uni;
+  }
+  function blockSec(lib, block) {
+    let sec = 0;
+    const itemMainSec = (it) => it.sets.map((s) => workSec(lib, it.exerciseId, s.targetReps));
+    const dropSec = (it) => (it.drop ? CONFIG.DROP_TRANSITION_SEC + workSec(lib, it.drop.exerciseId, it.drop.targetReps) : 0);
+    if (block.type === 'superset') {
+      const [a, b] = block.items;
+      const wa = itemMainSec(a), wb = itemMainSec(b);
+      const rounds = Math.max(wa.length, wb.length);
+      for (let r = 0; r < rounds; r++) {
+        if (r < wa.length && r < wb.length) sec += wa[r] + CONFIG.PAIR_TRANSITION_SEC + wb[r] + CONFIG.REST_SEC;
+        else sec += (r < wa.length ? wa[r] : wb[r]) + CONFIG.REST_SEC;
+      }
+      sec += dropSec(a) + dropSec(b);
+    } else {
+      block.items.forEach((it) => {
+        itemMainSec(it).forEach((w) => { sec += w + CONFIG.REST_SEC; });
+        sec += dropSec(it);
+      });
+    }
+    return sec;
+  }
+  function optionMinutes(lib, blocks) {
+    return Math.round((CONFIG.WARMUP_MIN * 60 + blocks.reduce((s, b) => s + blockSec(lib, b), 0)) / 60);
+  }
+  /** layout: { [pid]: { tech: 'straight'|'drop'|'pair', partner, exerciseId } } -> blocks */
+  function layoutToBlocks(state, lib, ordered, counts, layout, calPid) {
+    const blocks = [];
+    const done = new Set();
+    for (const pid of ordered) {
+      if (done.has(pid)) continue;
+      const L = layout[pid];
+      if (L.tech === 'pair' && L.partner && !done.has(L.partner)) {
+        const q = L.partner;
+        blocks.push({ type: 'superset', items: [
+          buildItem(state, lib, pid, counts[pid], 'straight', L.exerciseId, calPid),
+          buildItem(state, lib, q, counts[q], 'straight', layout[q].exerciseId, calPid)
+        ] });
+        done.add(pid); done.add(q);
+      } else {
+        const tech = L.tech === 'drop' ? 'drop' : 'straight';
+        blocks.push({ type: tech, items: [buildItem(state, lib, pid, counts[pid], tech, L.exerciseId, calPid)] });
+        done.add(pid);
+      }
+    }
+    return blocks;
+  }
+  function pairCandidates(lib, ordered) {
+    const pairs = [];
+    for (let i = 0; i < ordered.length; i++) for (let j = i + 1; j < ordered.length; j++) {
+      if (antagonistsOf(lib, ordered[i], ordered[j])) pairs.push([ordered[i], ordered[j]]);
+    }
+    return pairs;
+  }
+  function defaultExercise(state, lib, pid) {
+    const p = getPattern(lib, pid);
+    const ps = state.patterns[pid];
+    const list = usableExercises(state, p, ps.tier);
+    return (list.find((e) => e.id === ps.exerciseId) || list[0]).id;
+  }
+  function shortLayout(state, lib, ordered, counts, calPid) {
+    const layout = {};
+    ordered.forEach((pid) => { layout[pid] = { tech: 'straight', partner: null, exerciseId: defaultExercise(state, lib, pid) }; });
+    for (const [a, b] of pairCandidates(lib, ordered)) {
+      if (layout[a].tech === 'pair' || layout[b].tech === 'pair') continue;
+      layout[a] = { ...layout[a], tech: 'pair', partner: b };
+      layout[b] = { ...layout[b], tech: 'pair', partner: a };
+    }
+    ordered.forEach((pid) => {
+      if (layout[pid].tech === 'straight' && canDrop(state, lib, pid, counts[pid], calPid)) layout[pid].tech = 'drop';
+    });
+    return layout;
+  }
+  function randomLayout(state, lib, ordered, counts, calPid, rnd) {
+    const layout = {};
+    ordered.forEach((pid) => {
+      const p = getPattern(lib, pid);
+      const alts = usableExercises(state, p, state.patterns[pid].tier);
+      const ex = alts[Math.floor(rnd() * alts.length)] || alts[0];
+      layout[pid] = { tech: 'straight', partner: null, exerciseId: ex.id };
+    });
+    const pairs = pairCandidates(lib, ordered);
+    for (let i = pairs.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [pairs[i], pairs[j]] = [pairs[j], pairs[i]]; }
+    for (const [a, b] of pairs) {
+      if (layout[a].tech === 'pair' || layout[b].tech === 'pair') continue;
+      if (rnd() < 0.45) {
+        layout[a].tech = 'pair'; layout[a].partner = b;
+        layout[b].tech = 'pair'; layout[b].partner = a;
+      }
+    }
+    ordered.forEach((pid) => {
+      if (layout[pid].tech === 'straight' && canDrop(state, lib, pid, counts[pid], calPid) && rnd() < 0.35) layout[pid].tech = 'drop';
+    });
+    return layout;
+  }
+  function fitToCap(state, lib, ordered, counts, layout, calPid) {
+    const minutes = () => optionMinutes(lib, layoutToBlocks(state, lib, ordered, counts, layout, calPid));
+    let guard = 0;
+    while (minutes() > CONFIG.SESSION_CAP_MIN && guard++ < 40) {
+      const pair = pairCandidates(lib, ordered).find(([a, b]) => layout[a].tech !== 'pair' && layout[b].tech !== 'pair');
+      if (pair) {
+        const [a, b] = pair;
+        layout[a] = { ...layout[a], tech: 'pair', partner: b };
+        layout[b] = { ...layout[b], tech: 'pair', partner: a };
+        continue;
+      }
+      const d = ordered.find((pid) => layout[pid].tech === 'straight' && canDrop(state, lib, pid, counts[pid], calPid));
+      if (d) { layout[d].tech = 'drop'; continue; }
+      break;
+    }
+    return layout;
+  }
+  function layoutSignature(layout, ordered) {
+    return ordered.map((pid) => pid + ':' + layout[pid].tech + ':' + (layout[pid].partner || '') + ':' + layout[pid].exerciseId).join('|');
+  }
+  function muscleSetsFromCounts(lib, counts) {
+    const ms = {};
+    MUSCLES.forEach((m) => { ms[m] = 0; });
+    Object.keys(counts).forEach((pid) => {
+      const pm = getPattern(lib, pid).muscles;
+      Object.keys(pm).forEach((m) => { ms[m] += counts[pid] * pm[m]; });
+    });
+    return ms;
+  }
+  function describeLayout(state, lib, blocks) {
+    const ss = blocks.filter((b) => b.type === 'superset').length;
+    const dr = blocks.filter((b) => b.type === 'drop').length;
+    let alts = 0;
+    blocks.forEach((b) => b.items.forEach((it) => { if (it.exerciseId !== defaultExercise(state, lib, it.patternId)) alts++; }));
+    const parts = [];
+    if (ss) parts.push(ss + ' superset' + (ss > 1 ? 's' : ''));
+    if (dr) parts.push(dr + ' drop set' + (dr > 1 ? 's' : ''));
+    if (alts) parts.push(alts + ' variation' + (alts > 1 ? 's' : ''));
+    return parts.length ? parts.join(' · ') : 'Straight sets';
+  }
+  function buildOptions(state, lib, dateKey) {
+    const counts = sessionCounts(state, lib);
+    const ordered = orderPatterns(state, lib, Object.keys(counts));
+    const calPid = calibrationPattern(state, lib, ordered);
+    const rnd = mulberry32(fnv1a([dateKey, state.meso.index, state.micro.index, state.micro.sessionsDone, state.log.length].join('|')));
+    const layouts = [];
+    layouts.push(shortLayout(state, lib, ordered, counts, calPid));
+    const sigs = new Set([layoutSignature(layouts[0], ordered)]);
+    for (let k = 0; k < 2; k++) {
+      let L = null;
+      for (let tries = 0; tries < 30; tries++) {
+        const cand = fitToCap(state, lib, ordered, counts, randomLayout(state, lib, ordered, counts, calPid, rnd), calPid);
+        const sig = layoutSignature(cand, ordered);
+        if (!sigs.has(sig)) { L = cand; sigs.add(sig); break; }
+      }
+      if (!L) {
+        // force a difference: flip one block between straight and drop/pair
+        L = clone(layouts[layouts.length - 1]);
+        const flip = ordered.find((pid) => L[pid].tech === 'straight' && canDrop(state, lib, pid, counts[pid], calPid)) ||
+          ordered.find((pid) => L[pid].tech === 'drop');
+        if (flip) L[flip].tech = L[flip].tech === 'drop' ? 'straight' : 'drop';
+        sigs.add(layoutSignature(L, ordered));
+      }
+      layouts.push(L);
+    }
+    // display order: shuffle so the short option is not always first
+    const order = [0, 1, 2];
+    for (let i = 2; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    const muscleSets = muscleSetsFromCounts(lib, counts);
+    const letters = ['A', 'B', 'C'];
+    const options = order.map((li, pos) => {
+      const blocks = layoutToBlocks(state, lib, ordered, counts, layouts[li], calPid);
+      return {
+        id: [dateKey, state.meso.index, state.micro.index, state.micro.sessionsDone, letters[pos]].join('-'),
+        label: 'Quest ' + letters[pos],
+        summary: describeLayout(state, lib, blocks),
+        durationMin: optionMinutes(lib, blocks),
+        short: false,
+        deload: !!state.micro.deload,
+        blocks,
+        countedSets: clone(counts),
+        muscleSets: clone(muscleSets)
+      };
+    });
+    let minI = 0;
+    options.forEach((o, i) => { if (o.durationMin < options[minI].durationMin) minI = i; });
+    options[minI].short = true;
+    return options;
+  }
+  function generateQuests(state, lib, opts) {
+    if (state.needsPlacement) throw new Error('Placement test required first');
+    if (state.pendingMesoStart) throw new Error('Start the next mesocycle first');
+    const dateKey = opts && opts.dateKey;
+    parseDateKey(dateKey);
+    return buildOptions(clone(state), lib, dateKey);
+  }
+  function shortestSessionMinutes(state, lib) {
+    // shortest option of each session in the current plan (used by the ramp time check)
+    let worst = 0;
+    const plan = state.micro.plan;
+    if (!plan) return 0;
+    for (let i = 0; i < CONFIG.MICRO_SESSIONS; i++) {
+      const s = clone(state);
+      s.micro.sessionsDone = i;
+      s.micro.carry = {};
+      s.micro.deload = false;
+      const counts = sessionCounts(s, lib);
+      const ordered = orderPatterns(s, lib, Object.keys(counts));
+      const calPid = calibrationPattern(s, lib, ordered);
+      const blocks = layoutToBlocks(s, lib, ordered, counts, shortLayout(s, lib, ordered, counts, calPid), calPid);
+      worst = Math.max(worst, optionMinutes(lib, blocks));
+    }
+    return worst;
+  }
+
+  // ---------------------------------------------------------------- placement
+  function placementPlan(state, lib) {
+    return usablePatterns(state, lib).map((pid) => {
+      const p = getPattern(lib, pid);
+      const tiers = usableTiers(state, p);
+      const suggestedTier = tiers.includes(2) ? 2 : tiers[0];
+      const exercises = [];
+      tiers.forEach((t) => usableExercises(state, p, t).forEach((ex) => exercises.push({ id: ex.id, name: ex.name, tier: t })));
+      return { patternId: pid, name: p.name, suggestedTier, exercises };
+    });
+  }
+  function applyPlacement(state0, lib, input) {
+    const state = clone(state0);
+    const events = [];
+    const dateKey = input && input.dateKey;
+    parseDateKey(dateKey);
+    const results = (input && input.results) || [];
+    const usable = usablePatterns(state, lib);
+    const tested = new Set();
+    const before = {};
+    usable.forEach((pid) => { if (state.patterns[pid]) before[pid] = rankFromProgress(patternProgress(state, lib, pid)); });
+    for (const r of results) {
+      if (!usable.includes(r.patternId)) continue;
+      const p = getPattern(lib, r.patternId);
+      const f = findExercise(lib, r.exerciseId);
+      if (!f || f.pattern.id !== p.id || !hasEquip(state, f.ex)) throw new Error('Exercise not usable for placement: ' + r.exerciseId);
+      if (!isNum(r.reps) || r.reps < 0) throw new Error('Placement reps must be a number');
+      let tier = f.tier;
+      let C = r.reps;
+      for (;;) {
+        if (C > CONFIG.REP_MAX + 3) {
+          const up = nextUsableTier(state, p, tier, +1);
+          if (up === null) break;
+          C = C * ratioBetween(p, tier, up); tier = up; continue;
+        }
+        if (C < CONFIG.REP_MIN - 2 && tier > 1) {
+          const down = nextUsableTier(state, p, tier, -1);
+          if (down === null) break;
+          C = C / ratioBetween(p, down, tier); tier = down; continue;
+        }
+        break;
+      }
+      const exId = tier === f.tier ? f.ex.id : usableExercises(state, p, tier)[0].id;
+      state.patterns[p.id] = { tier, exerciseId: exId, C: round2(C), pendingLow: null, lastTargets: null, hold: false, lastMode: null, history: [{ dateKey, C: round2(C), tier, status: 'placement' }] };
+      tested.add(p.id);
+    }
+    // untested usable patterns get a cautious default
+    usable.forEach((pid) => {
+      if (tested.has(pid) || state.patterns[pid]) return;
+      const p = getPattern(lib, pid);
+      const tier = usableTiers(state, p)[0];
+      state.patterns[pid] = { tier, exerciseId: usableExercises(state, p, tier)[0].id, C: 12, pendingLow: null, lastTargets: null, hold: false, lastMode: null, history: [{ dateKey, C: 12, tier, status: 'default' }] };
+    });
+    state.needsPlacement = false;
+    state.micro.plan = planMicro(state, lib);
+    if (!state.meso.rampSnap) state.meso.rampSnap = progressSnapshot(state, lib);
+    const xpGain = CONFIG.XP_SESSION + CONFIG.XP_PER_LOGGED_SET * tested.size;
+    addXp(state, xpGain, events, 'Placement test');
+    state.lastSessionDate = dateKey;
+    state.placements = (state.placements || []).concat([{ dateKey, type: 'placement', results: clone(results) }]).slice(-20);
+    usable.forEach((pid) => {
+      const r = rankFromProgress(patternProgress(state, lib, pid));
+      events.push({ type: 'placement', patternId: pid, tier: state.patterns[pid].tier, C: state.patterns[pid].C, rank: r, previousRank: before[pid] || null });
+    });
+    return { state, events };
+  }
+  const round2 = (v) => v; // full precision (SPEC has no rounding); the UI rounds for display
+
+  function progressSnapshot(state, lib) {
+    const snap = {};
+    Object.keys(state.patterns).forEach((pid) => { snap[pid] = patternProgress(state, lib, pid); });
+    return snap;
+  }
+  function addXp(state, amount, events, reason) {
+    const before = state.level;
+    state.xp += amount;
+    state.level = levelFromXp(state.xp);
+    events.push({ type: 'xp', amount, reason, total: state.xp });
+    if (state.level > before) events.push({ type: 'levelUp', from: before, to: state.level });
+  }
+
+  // ---------------------------------------------------------------- logging
+  function correctedRir(state, rir) { return Math.max(0, (isNum(rir) ? rir : 0) + state.calibration.bias); }
+  function readinessMean(r) {
+    if (!r) return null;
+    const vals = ['sleep', 'soreness', 'fatigue', 'stress'].map((k) => r[k]).filter(isNum);
+    return vals.length ? mean(vals) : null;
+  }
+  function logSession(state0, lib, sessionLog) {
+    if (state0.needsPlacement) throw new Error('Placement test required first');
+    if (state0.pendingMesoStart) throw new Error('Start the next mesocycle first');
+    const log = sessionLog || {};
+    parseDateKey(log.dateKey);
+    const pre = clone(state0); // targets are computed from the pre-session state
+    const state = clone(state0);
+    const events = [];
+    const mode = sessionMode(pre);
+    const deload = !!pre.micro.deload;
+    const rd = readinessMean(log.readiness);
+    const lowReadiness = rd !== null && rd <= CONFIG.READINESS_LOW;
+    const counts = sessionCounts(pre, lib);
+    const sets = Array.isArray(log.sets) ? log.sets : [];
+    const byPid = {};
+    sets.forEach((s) => { (byPid[s.patternId] = byPid[s.patternId] || []).push(s); });
+    const pids = Array.from(new Set([...Object.keys(counts), ...Object.keys(byPid)])).filter((pid) => pre.patterns[pid]);
+    const rankBefore = {};
+    pids.forEach((pid) => { rankBefore[pid] = rankFromProgress(patternProgress(pre, lib, pid)); });
+    const newCarry = {};
+    let calibrationLogged = false;
+    const biasBefore = pre.calibration.bias;
+
+    for (const pid of pids) {
+      const p = getPattern(lib, pid);
+      const ps = state.patterns[pid];
+      const psPre = pre.patterns[pid];
+      const logged = byPid[pid] || [];
+      const isDropLayout = logged.some((s) => s.isDrop);
+      const n = counts[pid] || logged.filter((s) => !s.isDrop).length;
+      const nMain = isDropLayout ? Math.max(1, n - 1) : n;
+      const prescribed = patternTargets(pre, pid, nMain, mode);
+      const main = logged.filter((s) => !s.isDrop && !s.skipped && isNum(s.reps));
+      const dropDone = logged.some((s) => s.isDrop && !s.skipped && isNum(s.reps));
+      const countedDone = main.length + (isDropLayout && dropDone ? 1 : 0);
+      const skipped = Math.max(0, n - countedDone);
+      if (skipped > 0 && pre.micro.sessionsDone + 1 < CONFIG.MICRO_SESSIONS && !deload) newCarry[pid] = Math.min(CONFIG.CARRY_MAX, skipped);
+      if (!main.length) continue;
+
+      // observation
+      let obs = 0;
+      main.forEach((s) => {
+        const k = clamp(s.setIndex || 1, 1, 50);
+        let cap;
+        if (s.calibration && isNum(s.calibration.extraReps)) {
+          cap = s.reps + Math.max(0, s.calibration.extraReps);
+          calibrationLogged = true;
+        } else cap = s.reps + correctedRir(pre, s.rir);
+        obs = Math.max(obs, cap / Math.pow(CONFIG.SET_FATIGUE, k - 1));
+      });
+      obs = round2(obs);
+      const E = psPre.C;
+      let status;
+      let tierChanged = false;
+      const alpha = CONFIG.EWMA_ALPHA * (lowReadiness ? CONFIG.LOW_READINESS_WEIGHT : 1) * (deload ? CONFIG.DELOAD_WEIGHT : 1);
+
+      if (deload) {
+        if (obs > E) { ps.C = round2(E + alpha * (obs - E)); status = 'up'; } else status = 'hold';
+        // lastTargets / hold flags untouched in deload (SPEC 5.4)
+      } else if (obs >= E) {
+        status = 'up';
+        ps.C = round2(E + alpha * (obs - E));
+        ps.pendingLow = null;
+        ps.lastTargets = prescribed.map((t) => t.targetReps);
+        ps.hold = false;
+        ps.lastMode = mode;
+      } else if (obs >= E * (1 - CONFIG.NOISE)) {
+        status = 'hold';
+        ps.pendingLow = null;
+        ps.lastTargets = prescribed.map((t) => t.targetReps);
+        ps.hold = true;
+        ps.lastMode = mode;
+      } else if (psPre.pendingLow === null || psPre.pendingLow === undefined) {
+        status = 'below';
+        ps.pendingLow = obs;
+        ps.lastTargets = prescribed.map((t) => t.targetReps);
+        ps.hold = true;
+        ps.lastMode = mode;
+      } else {
+        status = 'cut';
+        ps.C = round2((psPre.pendingLow + obs) / 2);
+        ps.pendingLow = null;
+        ps.lastTargets = null;
+        ps.hold = false;
+        ps.lastMode = mode;
+        const prim = primaryMuscles(p);
+        state.micro.cuts.push({ patternId: pid, muscles: prim });
+        state.meso.rampCuts = Array.from(new Set([...(state.meso.rampCuts || []), ...prim]));
+        const raw1 = Math.round(ps.C - CONFIG.RIR_SET);
+        if (raw1 < CONFIG.REP_MIN - 2 && ps.tier > 1) {
+          const down = nextUsableTier(state, p, ps.tier, -1);
+          if (down !== null) {
+            ps.C = round2(ps.C / ratioBetween(p, down, ps.tier));
+            ps.tier = down;
+            ps.exerciseId = usableExercises(state, p, down)[0].id;
+            tierChanged = true;
+            events.push({ type: 'tierDown', patternId: pid, tier: down });
+          }
+        }
+      }
+      events.push({ type: status, patternId: pid, obs, expected: E, C: ps.C });
+
+      // tier up (not in deload, only one tier change per session)
+      if (!deload && !tierChanged && status !== 'cut') {
+        const allMax = prescribed.length > 0 && prescribed.every((t) => t.targetReps === CONFIG.REP_MAX);
+        const allReached = main.length >= nMain && main.every((s) => s.reps >= CONFIG.REP_MAX);
+        if (allMax && allReached) {
+          const up = nextUsableTier(state, p, ps.tier, +1);
+          if (up !== null) {
+            ps.C = round2(ps.C * ratioBetween(p, ps.tier, up));
+            ps.tier = up;
+            ps.exerciseId = usableExercises(state, p, up)[0].id;
+            ps.lastTargets = null;
+            ps.pendingLow = null;
+            ps.hold = false;
+            events.push({ type: 'tierUp', patternId: pid, tier: up, exerciseId: ps.exerciseId });
+          }
+        }
+      }
+      // remember the alternate that was used
+      const usedEx = main[0] && main[0].exerciseId;
+      if (!tierChanged && usedEx && usableExercises(state, p, ps.tier).some((e) => e.id === usedEx)) ps.exerciseId = usedEx;
+      ps.history = (ps.history || []).concat([{ dateKey: log.dateKey, C: ps.C, tier: ps.tier, status, obs }]).slice(-60);
+    }
+
+    // calibration bias (SPEC 5.5)
+    if (!deload) {
+      sets.filter((s) => s.calibration && isNum(s.calibration.extraReps) && isNum(s.calibration.predictedRir)).forEach((s) => {
+        const error = s.calibration.extraReps - s.calibration.predictedRir;
+        const c = state.calibration;
+        c.bias = c.samples.length === 0 ? error : round2(c.bias + CONFIG.BIAS_ALPHA * (error - c.bias));
+        c.samples = c.samples.concat([{ dateKey: log.dateKey, patternId: s.patternId, predictedRir: s.calibration.predictedRir, extraReps: s.calibration.extraReps, error }]).slice(-20);
+        events.push({ type: 'calibration', error, biasBefore, bias: c.bias });
+      });
+    }
+
+    // ranks
+    pids.forEach((pid) => {
+      const after = rankFromProgress(patternProgress(state, lib, pid));
+      const bi = RANKS.indexOf(rankBefore[pid]), ai = RANKS.indexOf(after);
+      if (ai > bi) events.push({ type: 'rankUp', patternId: pid, from: rankBefore[pid], to: after });
+      if (ai < bi) events.push({ type: 'rankDown', patternId: pid, from: rankBefore[pid], to: after });
+    });
+
+    // XP (never depends on rep counts)
+    const loggedSets = sets.filter((s) => !s.skipped && isNum(s.reps) && isNum(s.rir)).length;
+    const sq = sideQuests(log.dateKey).map((q) => q.id);
+    const claimed = new Set(state.sideQuestLog[log.dateKey] || []);
+    const newSide = (log.sideQuests || []).filter((id) => sq.includes(id) && !claimed.has(id));
+    state.sideQuestLog[log.dateKey] = Array.from(new Set([...claimed, ...newSide]));
+    const xpGain = CONFIG.XP_SESSION + CONFIG.XP_PER_LOGGED_SET * loggedSets +
+      (calibrationLogged && !deload ? CONFIG.XP_CALIBRATION : 0) + CONFIG.XP_SIDE_QUEST * newSide.length;
+    addXp(state, xpGain, events, 'Quest complete');
+
+    // log record + microcycle bookkeeping
+    state.log.push({ dateKey: log.dateKey, type: 'session', optionId: log.optionId || null, meso: pre.meso.index, micro: pre.micro.index,
+      session: pre.micro.sessionsDone + 1, deload, readiness: rd, sets: clone(sets), sideQuests: newSide });
+    state.log = state.log.slice(-400);
+    if (!state.micro.startDate) state.micro.startDate = log.dateKey;
+    if (rd !== null) state.micro.readiness.push(rd);
+    state.micro.sessionsDone += 1;
+    state.micro.carry = newCarry;
+    state.lastSessionDate = log.dateKey;
+    if (state.micro.sessionsDone >= CONFIG.MICRO_SESSIONS) completeMicro(state, lib, true, events);
+    return { state, events };
+  }
+
+  function completeMicro(state, lib, allLogged, events) {
+    const wasDeload = state.micro.deload;
+    events.push({ type: 'microComplete', index: state.micro.index, sessions: state.micro.sessionsDone, complete: allLogged });
+    if (allLogged) { state.streak += 1; addXp(state, CONFIG.XP_MICRO_COMPLETE, events, 'Week complete'); } else state.streak = 0;
+    let nextDeload = false;
+    if (wasDeload) {
+      state.pendingMesoStart = true;
+      events.push({ type: 'mesoComplete', index: state.meso.index });
+    } else {
+      state.meso.week += 1;
+      state.meso.postDeload = false;
+      const cutMuscles = new Set();
+      state.micro.cuts.forEach((c) => c.muscles.forEach((m) => cutMuscles.add(m)));
+      const rated = state.micro.readiness;
+      const lowWeek = rated.length >= 2 && mean(rated) <= CONFIG.READINESS_DELOAD;
+      if (cutMuscles.size >= CONFIG.STALL_MUSCLES_FOR_DELOAD || lowWeek) {
+        nextDeload = true;
+        state.meso.reactive = true;
+        events.push({ type: 'deloadNext', reason: lowWeek && cutMuscles.size < CONFIG.STALL_MUSCLES_FOR_DELOAD ? 'readiness' : 'stalls', muscles: Array.from(cutMuscles) });
+      } else if (state.meso.week >= state.meso.buildWeeks) {
+        nextDeload = true;
+        events.push({ type: 'deloadNext', reason: 'planned' });
+      } else if (state.meso.week % CONFIG.RAMP_EVERY === 0) {
+        rampCheck(state, lib, events);
+      }
+    }
+    const plan = planMicro(state, lib);
+    state.micro = newMicro(state.micro.index + 1, nextDeload);
+    state.micro.plan = plan;
+    state.meso.phase = nextDeload ? 'deload' : 'build';
+  }
+
+  function rampCheck(state, lib, events) {
+    const focus = state.meso.focus || [];
+    const eligible = focus.length ? focus : state.profile.enabledMuscles.slice();
+    const snap = state.meso.rampSnap || {};
+    const cuts = new Set(state.meso.rampCuts || []);
+    for (const m of eligible) {
+      if (cuts.has(m)) continue;
+      const prim = Object.keys(state.patterns).filter((pid) => getPattern(lib, pid).muscles[m] === 1);
+      const delta = prim.reduce((s, pid) => s + (patternProgress(state, lib, pid) - (snap[pid] || 0)), 0);
+      if (!(delta > 0)) continue;
+      const key = focus.length ? 'focusW' : 'base';
+      const cur = isNum(state.volume[key][m]) ? state.volume[key][m] : state.volume.base[m];
+      if (cur >= CONFIG.VOLUME_CAP) continue;
+      const next = Math.min(CONFIG.VOLUME_CAP, cur + CONFIG.RAMP_STEP);
+      const trial = clone(state);
+      trial.volume[key][m] = next;
+      trial.micro.plan = planMicro(trial, lib);
+      if (shortestSessionMinutes(trial, lib) > CONFIG.RAMP_TIME_LIMIT_MIN) {
+        events.push({ type: 'timeCap', muscle: m, wanted: next });
+        continue;
+      }
+      state.volume[key][m] = next;
+      state.micro.plan = trial.micro.plan;
+      events.push({ type: 'ramp', muscle: m, from: cur, to: next });
+    }
+    state.meso.rampSnap = progressSnapshot(state, lib);
+    state.meso.rampCuts = [];
+  }
+
+  function closeStaleMicrocycle(state0, lib, input) {
+    const state = clone(state0);
+    const events = [];
+    const dateKey = input && input.dateKey;
+    parseDateKey(dateKey);
+    const mc = state.micro;
+    if (!state.needsPlacement && !state.pendingMesoStart && mc.startDate && mc.sessionsDone < CONFIG.MICRO_SESSIONS &&
+      daysBetween(mc.startDate, dateKey) > CONFIG.MICRO_MAX_DAYS) {
+      completeMicro(state, lib, false, events);
+    }
+    return { state, events };
+  }
+
+  function startNextMeso(state0, lib, input) {
+    if (!state0.pendingMesoStart) throw new Error('The current mesocycle is not finished');
+    const state = clone(state0);
+    const focus = Array.from(new Set((input && input.focus) || []));
+    if (focus.length > 2) throw new Error('Choose at most 2 focus muscles');
+    focus.forEach((m) => { if (!state.profile.enabledMuscles.includes(m)) throw new Error('Focus muscle not enabled: ' + m); });
+    const bw = input && isNum(input.buildWeeks) ? input.buildWeeks : state.meso.buildWeeks;
+    const buildWeeks = clamp(Math.round(bw), CONFIG.BUILD_WEEKS_MIN, CONFIG.BUILD_WEEKS_MAX);
+    state.meso = { index: state.meso.index + 1, focus, buildWeeks, week: 0, phase: 'build', postDeload: true, reactive: false, rampSnap: null, rampCuts: [] };
+    state.volume.focusW = {};
+    focus.forEach((m) => { state.volume.focusW[m] = state.volume.base[m]; });
+    state.pendingMesoStart = false;
+    state.micro = newMicro(state.micro.index, false);
+    state.micro.plan = planMicro(state, lib);
+    state.meso.rampSnap = progressSnapshot(state, lib);
+    return state;
+  }
+
+  function requestRetest(state0) {
+    const state = clone(state0);
+    state.needsPlacement = true;
+    return state;
+  }
+
+  /** Settings change: equipment, enabled muscles, age, name, buildWeeks (applies from the next mesocycle). */
+  function updateProfile(state0, lib, patch) {
+    const state = clone(state0);
+    const p = patch || {};
+    if (typeof p.name === 'string') state.profile.name = p.name.slice(0, 40);
+    if (p.age === null || isNum(p.age)) state.profile.age = p.age;
+    if (Array.isArray(p.equipment)) state.profile.equipment = Array.from(new Set([...p.equipment, ...ALWAYS_EQUIP])).filter((e) => EQUIPMENT.includes(e));
+    if (Array.isArray(p.enabledMuscles)) {
+      const en = p.enabledMuscles.filter((m) => MUSCLES.includes(m));
+      MUSCLES.forEach((m) => {
+        if (en.includes(m) && !state.profile.enabledMuscles.includes(m)) state.volume.base[m] = CONFIG.START_WEEKLY_SETS;
+        if (!en.includes(m)) state.volume.base[m] = 0;
+      });
+      state.profile.enabledMuscles = en;
+      state.meso.focus = state.meso.focus.filter((m) => en.includes(m));
+    }
+    if (isNum(p.buildWeeks)) state.profile.buildWeeks = clamp(Math.round(p.buildWeeks), CONFIG.BUILD_WEEKS_MIN, CONFIG.BUILD_WEEKS_MAX);
+    // keep every tested pattern on a usable tier
+    Object.keys(state.patterns).forEach((pid) => {
+      const pat = getPattern(lib, pid);
+      const ps = state.patterns[pid];
+      if (usableExercises(state, pat, ps.tier).length) return;
+      const down = nextUsableTier(state, pat, ps.tier, -1);
+      const up = nextUsableTier(state, pat, ps.tier, +1);
+      if (down !== null) { ps.C = round2(ps.C / ratioBetween(pat, down, ps.tier)); ps.tier = down; }
+      else if (up !== null) { ps.C = round2(ps.C * ratioBetween(pat, ps.tier, up)); ps.tier = up; }
+      else return;
+      ps.exerciseId = usableExercises(state, pat, ps.tier)[0].id;
+      ps.lastTargets = null; ps.hold = false; ps.pendingLow = null;
+    });
+    if (!state.needsPlacement) state.micro.plan = planMicro(state, lib);
+    return state;
+  }
+
+  // ---------------------------------------------------------------- side quests, export
+  function sideQuests(dateKey) {
+    parseDateKey(dateKey);
+    const rnd = mulberry32(fnv1a('side|' + dateKey));
+    const pool = SIDE_QUEST_POOL.slice();
+    const out = [];
+    while (out.length < 3) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    return clone(out);
+  }
+  function exportState(state) { return JSON.stringify(state); }
+  function importState(json) {
+    let s;
+    try { s = typeof json === 'string' ? JSON.parse(json) : clone(json); } catch (e) { throw new Error('Backup file is not valid JSON'); }
+    if (!s || typeof s !== 'object') throw new Error('Backup file is empty');
+    if (s.schemaVersion !== CONFIG.SCHEMA_VERSION) throw new Error('Unsupported backup version: ' + s.schemaVersion);
+    if (!s.profile || !s.meso || !s.micro || !s.patterns) throw new Error('Backup file is missing data');
+    return s;
+  }
+
+  /** UI helper: sets done this microcycle per muscle (counted sets, drop extension counts 1). */
+  function microDone(state, lib) {
+    const done = {};
+    MUSCLES.forEach((m) => { done[m] = 0; });
+    state.log.filter((r) => r.type === 'session' && r.meso === state.meso.index && r.micro === state.micro.index).forEach((r) => {
+      r.sets.filter((s) => !s.skipped && isNum(s.reps)).forEach((s) => {
+        if (!state.patterns[s.patternId]) return;
+        const pm = getPattern(lib, s.patternId).muscles;
+        Object.keys(pm).forEach((m) => { done[m] += pm[m]; });
+      });
+    });
+    return done;
+  }
+  function microPlanned(state, lib) {
+    const plan = state.micro.plan;
+    const counts = {};
+    if (plan) plan.sessions.forEach((s) => Object.keys(s).forEach((pid) => {
+      const n = state.micro.deload ? Math.ceil(s[pid] * CONFIG.DELOAD_SET_FACTOR) : s[pid];
+      counts[pid] = (counts[pid] || 0) + n;
+    }));
+    return muscleSetsFromCounts(lib, counts);
+  }
+
+  return {
+    CONFIG, MUSCLES, EQUIPMENT, PATTERN_IDS, RANKS,
+    validateLibrary, createState, usablePatterns, placementPlan, applyPlacement,
+    generateQuests, logSession, closeStaleMicrocycle, startNextMeso, requestRetest, updateProfile,
+    sideQuests, patternProgress, rankFromProgress, levelFromXp, xpForLevel, weeklyTargets,
+    exportState, importState, overallRank, microDone, microPlanned, shortestSessionMinutes,
+    _internal: { planMicro, patternTargets, sessionCounts, daysBetween }
+  };
+});
+</script>
+<script>window.GYM_LIBRARY = {"version":1,"muscles":["chest","back","shoulders","biceps","triceps","quads","hamstrings","glutes","calves","abs"],"equipment":["bar","rings","floor","wall","step","chair","anchor"],"patterns":[{"id":"vertical_pull","name":"Pull-up ladder","kind":"compound","muscles":{"back":1,"biceps":0.5},"antagonists":["vertical_push","overhead_push"],"calibrationSafe":false,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"chair_assisted_chin_up","name":"Chair-assisted chin-up","equipment":["bar","chair"],"unilateral":false,"lengthened":false,"cues":["Feet on chair, use legs only to help","Chin over bar, lower slowly"]},{"id":"chair_assisted_pull_up","name":"Chair-assisted pull-up","equipment":["bar","chair"],"unilateral":false,"lengthened":false,"cues":["Feet on chair, use legs only to help","Pull elbows down to your ribs"]}]},{"tier":2,"stepRatio":0.7,"exercises":[{"id":"one_foot_assisted_chin_up","name":"One-foot-assisted chin-up","equipment":["bar","chair"],"unilateral":false,"lengthened":false,"cues":["One toe on chair, pull mostly with arms","Chin over bar, full hang at bottom"]}]},{"tier":3,"stepRatio":0.65,"exercises":[{"id":"chin_up","name":"Chin-up","equipment":["bar"],"unilateral":false,"lengthened":false,"cues":["Underhand grip, shoulder width","Start from a full hang, chin over bar"]}]},{"tier":4,"stepRatio":0.75,"exercises":[{"id":"pull_up","name":"Pull-up","equipment":["bar"],"unilateral":false,"lengthened":false,"cues":["Overhand grip, shoulders away from ears","Drive elbows down and back"]},{"id":"commando_pull_up","name":"Commando pull-up","equipment":["bar"],"unilateral":false,"lengthened":false,"cues":["Hands side by side, head passes each side","Switch the leading side each rep"]}]},{"tier":5,"stepRatio":0.75,"exercises":[{"id":"wide_grip_pull_up","name":"Wide-grip pull-up","equipment":["bar"],"unilateral":false,"lengthened":false,"cues":["Hands wider than shoulders","Chest toward the bar"]},{"id":"ring_chin_up","name":"Ring chin-up","equipment":["rings"],"unilateral":false,"lengthened":false,"cues":["Turn palms in at the top","Keep the rings close to the body"]}]},{"tier":6,"stepRatio":0.75,"exercises":[{"id":"ring_pull_up","name":"Ring pull-up","equipment":["rings"],"unilateral":false,"lengthened":false,"cues":["Rings to the chest at the top","Full hang at the bottom"]},{"id":"tempo_pull_up","name":"Slow-tempo pull-up","equipment":["bar"],"unilateral":false,"lengthened":false,"cues":["Pull in 1 second, lower in 3 seconds","No swinging, full hang each rep"]}]},{"tier":7,"stepRatio":0.6,"exercises":[{"id":"archer_pull_up","name":"Archer pull-up","equipment":["bar"],"unilateral":true,"lengthened":false,"cues":["Pull toward one hand, other arm stays straight","Alternate sides each rep"]}]},{"tier":8,"stepRatio":0.65,"exercises":[{"id":"ring_archer_pull_up","name":"Ring archer pull-up","equipment":["rings"],"unilateral":true,"lengthened":false,"cues":["Pull toward one ring, other arm straight","Control the rings, no swinging"]}]}]},{"id":"horizontal_pull","name":"Ring row ladder","kind":"compound","muscles":{"back":1,"biceps":0.5,"shoulders":0.5},"antagonists":["horizontal_push","overhead_push"],"calibrationSafe":true,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"ring_row_steep","name":"Steep ring row","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Stand nearly upright, lean back a little","Pull hands to your ribs"]}]},{"tier":2,"stepRatio":0.75,"exercises":[{"id":"ring_row_moderate","name":"Moderate-incline ring row","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Walk feet forward, body in one line","Squeeze shoulder blades at the top"]}]},{"tier":3,"stepRatio":0.75,"exercises":[{"id":"ring_row_low_incline","name":"Low-incline ring row","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Feet on floor, body almost flat","Chest to the rings"]},{"id":"ring_row_underhand_low_incline","name":"Underhand low-incline ring row","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Palms up, elbows close to the body","Chest to the rings"]}]},{"tier":4,"stepRatio":0.7,"exercises":[{"id":"ring_row_feet_on_chair","name":"Ring row, feet on chair","equipment":["rings","chair"],"unilateral":false,"lengthened":false,"cues":["Heels on chair, hips level with shoulders","Pull until hands touch the ribs"]}]},{"tier":5,"stepRatio":0.75,"exercises":[{"id":"ring_row_feet_on_step","name":"Ring row, feet on high step","equipment":["rings","step"],"unilateral":false,"lengthened":false,"cues":["Keep hips high, no sagging","Lower slowly to straight arms"]},{"id":"ring_row_feet_on_chair_tempo","name":"Slow-tempo ring row, feet on chair","equipment":["rings","chair"],"unilateral":false,"lengthened":false,"cues":["Pull in 1 second, lower in 3 seconds","Full stretch at the bottom"]}]},{"tier":6,"stepRatio":0.65,"exercises":[{"id":"archer_ring_row_low_incline","name":"Archer ring row, low incline","equipment":["rings","floor"],"unilateral":true,"lengthened":false,"cues":["Pull to one hand, other arm stays straight","Alternate sides each rep"]}]},{"tier":7,"stepRatio":0.7,"exercises":[{"id":"archer_ring_row_feet_on_chair","name":"Archer ring row, feet on chair","equipment":["rings","chair"],"unilateral":true,"lengthened":false,"cues":["Keep hips level, pull to one hand","Straight arm helps only a little"]}]}]},{"id":"vertical_push","name":"Dip ladder","kind":"compound","muscles":{"chest":1,"triceps":1,"shoulders":0.5},"antagonists":["vertical_pull"],"calibrationSafe":false,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"chair_dip_bent_knees","name":"Chair dip, knees bent","equipment":["chair"],"unilateral":false,"lengthened":false,"cues":["Hands on chair edge, hips close to it","Lower until elbows reach 90 degrees"]}]},{"tier":2,"stepRatio":0.75,"exercises":[{"id":"chair_dip_straight_legs","name":"Chair dip, legs straight","equipment":["chair","floor"],"unilateral":false,"lengthened":false,"cues":["Heels on floor, elbows point back","Press up to full lockout"]}]},{"tier":3,"stepRatio":0.7,"exercises":[{"id":"chair_dip_feet_on_step","name":"Chair dip, feet on step","equipment":["chair","step"],"unilateral":false,"lengthened":false,"cues":["Heels on step, chest tall","Keep shoulders away from ears"]}]},{"tier":4,"stepRatio":0.75,"exercises":[{"id":"ring_dip_feet_assisted","name":"Ring dip, feet on chair","equipment":["rings","chair"],"unilateral":false,"lengthened":false,"cues":["Toes on chair to take some weight","Rings stay turned out at the top"]}]},{"tier":5,"stepRatio":0.65,"exercises":[{"id":"ring_dip","name":"Ring dip","equipment":["rings"],"unilateral":false,"lengthened":false,"cues":["Rings turned out at the top","Lower until upper arms are parallel"]}]},{"tier":6,"stepRatio":0.7,"exercises":[{"id":"deep_ring_dip","name":"Deep ring dip","equipment":["rings"],"unilateral":false,"lengthened":true,"cues":["Lower until the shoulders pass the elbows","Lean forward, control the bottom"]}]},{"tier":7,"stepRatio":0.7,"exercises":[{"id":"slow_deep_ring_dip","name":"Slow deep ring dip","equipment":["rings"],"unilateral":false,"lengthened":true,"cues":["Lower in 3 seconds to a deep stretch","Press up hard without bouncing"]}]}]},{"id":"horizontal_push","name":"Push-up ladder","kind":"compound","muscles":{"chest":1,"triceps":0.5,"shoulders":0.5},"antagonists":["horizontal_pull"],"calibrationSafe":true,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"wall_pushup","name":"Wall push-up","equipment":["wall"],"unilateral":false,"lengthened":false,"cues":["Feet back, body in one line","Chest to the wall, full lockout"]}]},{"tier":2,"stepRatio":0.7,"exercises":[{"id":"incline_pushup_chair","name":"Incline push-up on chair","equipment":["chair"],"unilateral":false,"lengthened":false,"cues":["Hands on chair edge, body in one line","Chest to the edge, full lockout"]},{"id":"incline_pushup_step","name":"Incline push-up on stair","equipment":["step"],"unilateral":false,"lengthened":false,"cues":["Hands on a stair, body in one line","Chest to the edge, full lockout"]}]},{"tier":3,"stepRatio":0.7,"exercises":[{"id":"knee_pushup","name":"Knee push-up","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Knees down, hips in line with torso","Chest to the floor"]}]},{"tier":4,"stepRatio":0.7,"exercises":[{"id":"pushup","name":"Push-up","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Body in one line, elbows about 45 degrees","Chest to the floor, full lockout"]},{"id":"wide_pushup","name":"Wide push-up","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Hands wider than shoulders","Chest to the floor, full lockout"]}]},{"tier":5,"stepRatio":0.75,"exercises":[{"id":"deficit_pushup","name":"Deficit push-up","equipment":["floor","step"],"unilateral":false,"lengthened":true,"cues":["Hands on stairs, chest dips below hands","Keep shoulders back and down"]}]},{"tier":6,"stepRatio":0.75,"exercises":[{"id":"ring_pushup","name":"Ring push-up","equipment":["rings"],"unilateral":false,"lengthened":true,"cues":["Rings at chest height, turn out at the top","Lower until the chest passes the hands"]},{"id":"feet_elevated_pushup","name":"Feet-elevated push-up","equipment":["chair","floor"],"unilateral":false,"lengthened":false,"cues":["Feet on chair, body in one line","Chest to the floor"]}]},{"tier":7,"stepRatio":0.6,"exercises":[{"id":"archer_pushup","name":"Archer push-up","equipment":["floor"],"unilateral":true,"lengthened":false,"cues":["Wide hands, lower toward one hand","Other arm stays straight"]}]},{"tier":8,"stepRatio":0.65,"exercises":[{"id":"pseudo_planche_pushup","name":"Pseudo-planche push-up","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Hands by the hips, lean far forward","Elbows stay close to the body"]}]}]},{"id":"overhead_push","name":"Pike push-up ladder","kind":"compound","muscles":{"shoulders":1,"triceps":0.5},"antagonists":["vertical_pull","horizontal_pull"],"calibrationSafe":false,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"chair_hands_pike_pushup","name":"Pike push-up, hands on chair","equipment":["chair","floor"],"unilateral":false,"lengthened":false,"cues":["Hips high, head moves between the hands","Press until arms are straight"]}]},{"tier":2,"stepRatio":0.7,"exercises":[{"id":"pike_pushup","name":"Pike push-up","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Hips high, legs nearly straight","Head lowers to the floor between hands"]}]},{"tier":3,"stepRatio":0.7,"exercises":[{"id":"feet_on_step_pike_pushup","name":"Pike push-up, feet on step","equipment":["step","floor"],"unilateral":false,"lengthened":false,"cues":["Feet on step, hips over shoulders","Press until arms are straight"]}]},{"tier":4,"stepRatio":0.75,"exercises":[{"id":"feet_on_chair_pike_pushup","name":"Pike push-up, feet on chair","equipment":["chair","floor"],"unilateral":false,"lengthened":false,"cues":["Feet on chair, hips over shoulders","Head lowers to the floor"]}]},{"tier":5,"stepRatio":0.7,"exercises":[{"id":"wall_pike_pushup_feet_high","name":"Wall pike push-up, feet high on wall","equipment":["wall","floor"],"unilateral":false,"lengthened":false,"cues":["Walk feet up the wall, body steep","Head lowers between the hands"]}]},{"tier":6,"stepRatio":0.7,"exercises":[{"id":"wall_handstand_pushup_partial","name":"Partial-range wall handstand push-up","equipment":["wall","floor"],"unilateral":false,"lengthened":false,"cues":["Face the wall, ribs tucked","Lower the head a short way, press up"]}]},{"tier":7,"stepRatio":0.7,"exercises":[{"id":"wall_handstand_pushup_deep","name":"Deeper-range wall handstand push-up","equipment":["wall","floor"],"unilateral":false,"lengthened":true,"cues":["Face the wall, ribs tucked","Lower the head close to the floor"]}]}]},{"id":"biceps_iso","name":"Ring curl ladder","kind":"isolation","muscles":{"biceps":1},"antagonists":["triceps_iso"],"calibrationSafe":true,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"ring_curl_steep","name":"Steep ring biceps curl","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Lean back a little, palms face you","Keep the body straight, only elbows bend"]}]},{"tier":2,"stepRatio":0.75,"exercises":[{"id":"ring_curl_moderate","name":"Moderate-incline ring biceps curl","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Elbows stay in front of the shoulders","Hands to the forehead"]}]},{"tier":3,"stepRatio":0.75,"exercises":[{"id":"ring_curl_low_incline","name":"Low-incline ring biceps curl","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Body in one line, elbows still","Full stretch at the bottom"]}]},{"tier":4,"stepRatio":0.7,"exercises":[{"id":"ring_curl_feet_on_chair","name":"Ring biceps curl, feet on chair","equipment":["rings","chair"],"unilateral":false,"lengthened":false,"cues":["Heels on chair, body flat","Curl hands to the forehead"]}]},{"tier":5,"stepRatio":0.6,"exercises":[{"id":"one_arm_ring_curl_low","name":"One-arm ring biceps curl, low incline","equipment":["rings","floor"],"unilateral":true,"lengthened":false,"cues":["Free hand rests on the chest","Do all reps on one side, then switch"]}]},{"tier":6,"stepRatio":0.7,"exercises":[{"id":"one_arm_ring_curl_feet_on_chair","name":"One-arm ring biceps curl, feet on chair","equipment":["rings","chair"],"unilateral":true,"lengthened":false,"cues":["Keep hips level, no twisting","Slow lower to a full stretch"]}]}]},{"id":"triceps_iso","name":"Triceps extension ladder","kind":"isolation","muscles":{"triceps":1},"antagonists":["biceps_iso"],"calibrationSafe":true,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"wall_triceps_extension","name":"Wall triceps extension","equipment":["wall"],"unilateral":false,"lengthened":false,"cues":["Hands on wall at forehead height","Bend only at the elbows"]}]},{"tier":2,"stepRatio":0.75,"exercises":[{"id":"chair_triceps_extension","name":"Chair triceps extension","equipment":["chair"],"unilateral":false,"lengthened":false,"cues":["Hands on chair edge, body in one line","Lower the forehead toward the hands"]},{"id":"ring_triceps_extension_steep","name":"Steep ring triceps extension","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Lean forward, arms start straight","Elbows stay still, bend only the elbows"]}]},{"tier":3,"stepRatio":0.75,"exercises":[{"id":"ring_triceps_extension_moderate","name":"Moderate-incline ring triceps extension","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Keep the body straight","Lower hands beside the head"]}]},{"tier":4,"stepRatio":0.7,"exercises":[{"id":"ring_triceps_extension_low","name":"Low-incline ring triceps extension","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Elbows point forward, not out","Press back to straight arms"]}]},{"tier":5,"stepRatio":0.75,"exercises":[{"id":"ring_triceps_extension_feet_on_chair","name":"Ring triceps extension, feet on chair","equipment":["rings","chair"],"unilateral":false,"lengthened":false,"cues":["Heels on chair, body flat","Elbows stay at shoulder width"]}]},{"tier":6,"stepRatio":0.7,"exercises":[{"id":"ring_triceps_extension_deep","name":"Deep ring triceps extension","equipment":["rings","chair"],"unilateral":false,"lengthened":true,"cues":["Lower the head below the rings","Keep the elbows pointed forward"]}]}]},{"id":"squat","name":"Squat ladder","kind":"compound","muscles":{"quads":1,"glutes":0.5},"antagonists":["leg_curl"],"calibrationSafe":true,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"chair_sit_to_stand","name":"Chair sit-to-stand","equipment":["chair"],"unilateral":false,"lengthened":false,"cues":["Touch the chair, do not drop on it","Stand up fully"]},{"id":"ring_assisted_squat","name":"Ring-assisted squat","equipment":["rings"],"unilateral":false,"lengthened":false,"cues":["Hold rings, use arms only to balance","Knees track over the toes"]}]},{"tier":2,"stepRatio":0.75,"exercises":[{"id":"bodyweight_squat","name":"Bodyweight squat","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Feet shoulder width, heels down","Hips below knees if you can"]}]},{"tier":3,"stepRatio":0.7,"exercises":[{"id":"split_squat","name":"Split squat","equipment":["floor"],"unilateral":true,"lengthened":false,"cues":["Long stance, torso upright","Back knee nearly touches the floor"]},{"id":"reverse_lunge","name":"Reverse lunge","equipment":["floor"],"unilateral":true,"lengthened":false,"cues":["Step back, front heel stays down","Push through the front foot"]}]},{"tier":4,"stepRatio":0.75,"exercises":[{"id":"bulgarian_split_squat","name":"Bulgarian split squat","equipment":["chair"],"unilateral":true,"lengthened":true,"cues":["Back foot on chair, torso tall","Lower deep, front heel stays down"]}]},{"tier":5,"stepRatio":0.65,"exercises":[{"id":"ring_assisted_pistol","name":"Ring-assisted pistol squat","equipment":["rings"],"unilateral":true,"lengthened":false,"cues":["Hold rings lightly, one leg forward","Lower deep, stand on one leg"]},{"id":"box_pistol_squat","name":"Box pistol squat","equipment":["chair"],"unilateral":true,"lengthened":false,"cues":["Sit down to the chair on one leg","Free leg stays forward"]}]},{"tier":6,"stepRatio":0.7,"exercises":[{"id":"shrimp_squat","name":"Shrimp squat","equipment":["floor"],"unilateral":true,"lengthened":false,"cues":["Hold back foot behind you","Back knee touches the floor softly"]}]},{"tier":7,"stepRatio":0.7,"exercises":[{"id":"pistol_squat","name":"Pistol squat","equipment":["floor"],"unilateral":true,"lengthened":true,"cues":["Free leg straight in front","Sit deep, heel stays down"]}]},{"tier":8,"stepRatio":0.65,"exercises":[{"id":"deficit_pistol_squat","name":"Deficit pistol squat","equipment":["step"],"unilateral":true,"lengthened":true,"cues":["Stand on the step edge, free leg hangs","Lower deep with control"]}]}]},{"id":"hip_extension","name":"Glute bridge ladder","kind":"compound","muscles":{"glutes":1,"hamstrings":0.5},"antagonists":[],"calibrationSafe":true,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"glute_bridge","name":"Glute bridge","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Feet flat, knees bent","Squeeze glutes at the top"]}]},{"tier":2,"stepRatio":0.8,"exercises":[{"id":"foot_elevated_glute_bridge","name":"Foot-elevated glute bridge","equipment":["step","floor"],"unilateral":false,"lengthened":false,"cues":["Heels on the step","Ribs down, hips up high"]}]},{"tier":3,"stepRatio":0.75,"exercises":[{"id":"hip_thrust_shoulders_on_chair","name":"Hip thrust, shoulders on chair","equipment":["chair","floor"],"unilateral":false,"lengthened":false,"cues":["Upper back on chair edge","Chin tucked, hips to full lockout"]}]},{"tier":4,"stepRatio":0.7,"exercises":[{"id":"single_leg_glute_bridge","name":"Single-leg glute bridge","equipment":["floor"],"unilateral":true,"lengthened":false,"cues":["Other leg straight, hips level","Squeeze glutes at the top"]}]},{"tier":5,"stepRatio":0.75,"exercises":[{"id":"single_leg_hip_thrust_chair","name":"Single-leg hip thrust, shoulders on chair","equipment":["chair","floor"],"unilateral":true,"lengthened":false,"cues":["Upper back on chair edge","Keep hips level, no twisting"]}]},{"tier":6,"stepRatio":0.7,"exercises":[{"id":"foot_elevated_single_leg_hip_thrust","name":"Foot-elevated single-leg hip thrust","equipment":["chair","step","floor"],"unilateral":true,"lengthened":true,"cues":["Foot on step, shoulders on chair","Lower hips deep, then drive up"]}]}]},{"id":"leg_curl","name":"Hamstring curl ladder","kind":"isolation","muscles":{"hamstrings":1},"antagonists":["squat"],"calibrationSafe":false,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"slide_leg_curl_towel","name":"Towel slide leg curl","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Heels on towel, hips up","Slide out slowly, curl back"]}]},{"tier":2,"stepRatio":0.75,"exercises":[{"id":"ring_hamstring_curl","name":"Ring hamstring curl","equipment":["rings","floor"],"unilateral":false,"lengthened":false,"cues":["Feet in rings, hips high","Pull heels to the glutes"]}]},{"tier":3,"stepRatio":0.6,"exercises":[{"id":"single_leg_slide_curl","name":"Single-leg towel slide curl","equipment":["floor"],"unilateral":true,"lengthened":false,"cues":["One heel on towel, hips level","Slide out slowly, curl back"]}]},{"tier":4,"stepRatio":0.7,"exercises":[{"id":"single_leg_ring_hamstring_curl","name":"Single-leg ring hamstring curl","equipment":["rings","floor"],"unilateral":true,"lengthened":false,"cues":["One foot in a ring, hips high","Keep the hips from sagging"]}]},{"tier":5,"stepRatio":0.7,"exercises":[{"id":"nordic_curl_negative","name":"Nordic curl negative","equipment":["anchor","floor"],"unilateral":false,"lengthened":true,"cues":["Feet anchored, body in one line","Lower as slowly as you can, catch with hands"]}]},{"tier":6,"stepRatio":0.75,"exercises":[{"id":"nordic_curl_partial_range","name":"Partial-range Nordic curl","equipment":["anchor","floor"],"unilateral":false,"lengthened":true,"cues":["Feet anchored, lower to halfway","Hands help only at the bottom"]}]},{"tier":7,"stepRatio":0.7,"exercises":[{"id":"nordic_curl","name":"Nordic curl","equipment":["anchor","floor"],"unilateral":false,"lengthened":true,"cues":["Feet anchored, hips stay open","Lower with control, push up with hands as needed"]}]}]},{"id":"calves","name":"Calf raise ladder","kind":"isolation","muscles":{"calves":1},"antagonists":[],"calibrationSafe":true,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"double_leg_calf_raise","name":"Double-leg calf raise","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Rise high on the toes","Lower slowly to the floor"]},{"id":"wall_assisted_calf_raise","name":"Wall-assisted calf raise","equipment":["wall"],"unilateral":false,"lengthened":false,"cues":["Fingertips on the wall for balance","Rise high, lower slowly"]}]},{"tier":2,"stepRatio":0.75,"exercises":[{"id":"double_leg_calf_raise_on_step","name":"Double-leg calf raise on step","equipment":["step"],"unilateral":false,"lengthened":true,"cues":["Heels drop below the step","Rise high, pause briefly at the top"]}]},{"tier":3,"stepRatio":0.7,"exercises":[{"id":"single_leg_calf_raise_floor","name":"Single-leg calf raise on floor","equipment":["floor"],"unilateral":true,"lengthened":false,"cues":["Fingertips on the wall if needed","Rise high, lower slowly"]}]},{"tier":4,"stepRatio":0.7,"exercises":[{"id":"single_leg_calf_raise_on_step","name":"Single-leg calf raise on step","equipment":["step"],"unilateral":true,"lengthened":true,"cues":["Drop the heel below the step","Rise high, no bouncing"]}]},{"tier":5,"stepRatio":0.7,"exercises":[{"id":"single_leg_calf_raise_step_slow","name":"Slow single-leg calf raise on step","equipment":["step"],"unilateral":true,"lengthened":true,"cues":["Lower in 3 seconds to a deep stretch","Rise high without bouncing"]}]},{"tier":6,"stepRatio":0.75,"exercises":[{"id":"single_leg_calf_raise_step_very_slow","name":"Very slow single-leg calf raise on step","equipment":["step"],"unilateral":true,"lengthened":true,"cues":["Lower in 5 seconds to a deep stretch","Rise high without bouncing"]}]}]},{"id":"core","name":"Core ladder","kind":"isolation","muscles":{"abs":1},"antagonists":[],"calibrationSafe":false,"tiers":[{"tier":1,"stepRatio":null,"exercises":[{"id":"dead_bug","name":"Dead bug","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Lower back stays on the floor","Move opposite arm and leg slowly"]}]},{"tier":2,"stepRatio":0.75,"exercises":[{"id":"reverse_crunch","name":"Reverse crunch","equipment":["floor"],"unilateral":false,"lengthened":false,"cues":["Curl hips off the floor, knees to chest","Lower slowly"]}]},{"tier":3,"stepRatio":0.7,"exercises":[{"id":"hanging_knee_raise","name":"Hanging knee raise","equipment":["bar"],"unilateral":false,"lengthened":false,"cues":["Hang tall, no swinging","Lift knees above the hips"]},{"id":"ring_knee_tuck","name":"Ring knee tuck","equipment":["rings"],"unilateral":false,"lengthened":false,"cues":["Hang tall, no swinging","Curl the pelvis up as the knees rise"]}]},{"tier":4,"stepRatio":0.7,"exercises":[{"id":"hanging_straight_leg_raise","name":"Hanging straight-leg raise","equipment":["bar"],"unilateral":false,"lengthened":false,"cues":["Legs straight, lift to hip height","Lower slowly, no swinging"]}]},{"tier":5,"stepRatio":0.7,"exercises":[{"id":"ring_rollout","name":"Ring rollout from knees","equipment":["rings","floor"],"unilateral":false,"lengthened":true,"cues":["Ribs tucked, arms reach forward","Roll back using the abs"]}]},{"tier":6,"stepRatio":0.7,"exercises":[{"id":"ring_rollout_deep","name":"Deep ring rollout","equipment":["rings","floor"],"unilateral":false,"lengthened":true,"cues":["Reach far, keep the lower back flat","Pull back using the abs"]}]},{"tier":7,"stepRatio":0.65,"exercises":[{"id":"toes_to_bar","name":"Toes to bar","equipment":["bar"],"unilateral":false,"lengthened":false,"cues":["Lift straight legs to the bar","Control the lowering, no swinging"]}]}]}]};</script>
+<script>
+{
+const E = window.GymEngine, LIB = window.GYM_LIBRARY, C = E.CONFIG;
+const KEY = 'irongate.v1.state', DKEY = 'irongate.v1.draft';
+const isArtifact = !!window.claude;
+const memory = {};
+const store = {
+  ok: true,
+  get(k) { try { return localStorage.getItem(k); } catch (e) { this.ok = false; return memory[k] ?? null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { this.ok = false; memory[k] = v; return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { delete memory[k]; } }
+};
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const todayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const PAT = {}, EX = {};
+LIB.patterns.forEach((p) => { PAT[p.id] = p; p.tiers.forEach((t) => t.exercises.forEach((x) => { EX[x.id] = { ...x, tier: t.tier, pid: p.id }; })); });
+const MLABEL = { chest: 'Chest', back: 'Back', shoulders: 'Shoulders', biceps: 'Biceps', triceps: 'Triceps', quads: 'Quads', hamstrings: 'Hamstrings', glutes: 'Glutes', calves: 'Calves', abs: 'Abs' };
+const EQLABEL = { bar: 'Pull-up bar', rings: 'Rings', step: 'Step or stairs', chair: 'Sturdy chair or box', anchor: 'Foot anchor (for Nordic curls)' };
+const RANKCOL = { E: '#6b7a99', D: '#4fb3a5', C: '#3b82ff', B: '#62d4ff', A: '#a98bff', S: '#ffffff' };
+const TYPE = { straight: 'Straight sets', superset: 'Superset: alternate the two exercises', drop: 'Drop set on the last set' };
+
+let S = null;
+let ui = { tab: 'quest', readiness: { sleep: null, soreness: null, fatigue: null, stress: null }, side: [], quests: null, qkey: '', open: {}, active: null, rest: null, ladder: {}, onb: null, place: {}, nextMeso: { focus: [], buildWeeks: null }, banner: '' };
+
+function emblem(rank, size) {
+  const col = RANKCOL[rank] || '#3b82ff';
+  return `<svg class="emb" style="width:${size}px;height:${size}px" viewBox="0 0 48 48" aria-label="Rank ${esc(rank)}"><polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5" fill="#081330" stroke="${col}" stroke-width="2.5" style="filter:drop-shadow(0 0 5px ${col})"/><text x="24" y="31" text-anchor="middle" font-family="Chakra Petch,system-ui" font-weight="700" font-size="20" fill="${col}">${esc(rank)}</text></svg>`;
+}
+const exName = (id) => (EX[id] ? EX[id].name : id);
+
+// ------------------------------------------------------------------ persistence
+function load() {
+  const raw = store.get(KEY);
+  if (raw) { try { S = E.importState(raw); } catch (e) { ui.banner = 'Saved data could not be read (' + e.message + '). Import a backup in Settings.'; } }
+  const d = store.get(DKEY);
+  if (d) { try { ui.active = JSON.parse(d); } catch (e) { ui.active = null; } }
+}
+function save() { if (S) store.set(KEY, E.exportState(S)); }
+function saveDraft() { if (ui.active) store.set(DKEY, JSON.stringify(ui.active)); else store.del(DKEY); }
+
+// ------------------------------------------------------------------ header + tabs
+const ICONS = {
+  quest: '<path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 11l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  skills: '<path d="M4 20h4V10H4zM10 20h4V4h-4zM16 20h4v-7h-4z" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  volume: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 12V4M12 12l6 4" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  log: '<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4" fill="none" stroke="currentColor" stroke-width="1.8"/>',
+  settings: '<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="1.8"/>'
+};
+const TABNAME = { quest: 'Quest', skills: 'Skills', volume: 'Volume', log: 'Log', settings: 'Settings' };
+function renderChrome() {
+  const hdr = document.getElementById('hdr');
+  if (!S) { hdr.innerHTML = '<span class="brand">Iron Gate</span>'; document.getElementById('xpfill').style.width = '0'; }
+  else {
+    const rank = S.needsPlacement && !Object.keys(S.patterns).length ? 'E' : E.overallRank(S, LIB);
+    const lo = E.xpForLevel(S.level), hi = E.xpForLevel(S.level + 1);
+    hdr.innerHTML = `${emblem(rank, 44)}<div><div class="brand">${esc(S.profile.name)}</div><div class="small mute">Rank ${esc(rank)} · streak ${S.streak} wk</div></div><div class="lvl"><b>Lv ${S.level}</b>${S.xp - lo} / ${hi - lo} XP</div>`;
+    document.getElementById('xpfill').style.width = Math.round(100 * (S.xp - lo) / (hi - lo)) + '%';
+  }
+  document.getElementById('tabs').innerHTML = Object.keys(TABNAME).map((t) =>
+    `<button data-act="tab" data-v="${t}" class="${ui.tab === t ? 'on' : ''}" aria-label="${TABNAME[t]}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t]}</svg>${TABNAME[t]}</button>`).join('');
+}
+
+// ------------------------------------------------------------------ onboarding
+function viewOnboarding() {
+  const o = ui.onb || (ui.onb = { name: '', age: '', equipment: ['bar', 'rings', 'step', 'chair'], muscles: E.MUSCLES.slice(), buildWeeks: C.BUILD_WEEKS_DEFAULT });
+  return `<div class="card"><h2>Open the gate</h2>
+  <p class="mute">Set up your player. Next comes a short placement test: one hard set per movement, so the app can rank you and set your first targets.</p>
+  <div class="field"><label for="onb-name">Player name</label><input id="onb-name" type="text" maxlength="40" value="${esc(o.name)}" placeholder="Snow"></div>
+  <div class="field"><label for="onb-age">Age (sets the maintenance volume for non-focus muscles)</label><input id="onb-age" type="number" inputmode="numeric" min="13" max="100" value="${esc(o.age)}"></div>
+  <div class="field"><label>Equipment you have (floor and wall are always on)</label><div class="chips">${Object.keys(EQLABEL).map((k) =>
+    `<button class="chip" data-act="onb-eq" data-v="${k}" aria-pressed="${o.equipment.includes(k)}">${EQLABEL[k]}</button>`).join('')}</div></div>
+  <div class="field"><label>Muscles to train</label><div class="chips">${E.MUSCLES.map((m) =>
+    `<button class="chip" data-act="onb-m" data-v="${m}" aria-pressed="${o.muscles.includes(m)}">${MLABEL[m]}</button>`).join('')}</div></div>
+  <div class="field"><label for="onb-bw">Build weeks per mesocycle (then 1 deload week)</label><select id="onb-bw">${[4, 5, 6].map((w) => `<option ${o.buildWeeks === w ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
+  <button class="btn pri wide" data-act="onb-go">Continue to placement</button>
+  <p class="small mute">Your data stays on this device. Use Settings → Export backup to keep a copy.</p></div>`;
+}
+
+// ------------------------------------------------------------------ placement
+function viewPlacement() {
+  const plan = E.placementPlan(S, LIB);
+  plan.forEach((p) => { if (!ui.place[p.patternId]) { const ex = p.exercises.find((e) => e.tier === p.suggestedTier) || p.exercises[0]; ui.place[p.patternId] = { ex: ex.id, reps: '' }; } });
+  return `<div class="card"><h2>Placement test</h2>
+  <p class="mute">For each movement, pick a variation that you think you can do 8 to 15 times. Do <b>one set to failure</b> with good form, then enter the reps. Rest 2 to 3 minutes between movements. If a variation was far too easy or too hard, the app moves you to a better tier by itself.</p></div>
+  ${plan.map((p) => {
+    const cur = ui.place[p.patternId];
+    return `<div class="card"><h3>${esc(p.name)}</h3>
+    <div class="field"><label for="pl-ex-${p.patternId}">Variation</label><select id="pl-ex-${p.patternId}" data-pl="ex" data-pid="${p.patternId}">${p.exercises.map((e) =>
+      `<option value="${e.id}" ${e.id === cur.ex ? 'selected' : ''}>Tier ${e.tier} · ${esc(e.name)}</option>`).join('')}</select></div>
+    ${EX[cur.ex] ? `<ul class="cue">${EX[cur.ex].cues.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}
+    <div class="field"><label for="pl-r-${p.patternId}">Reps to failure${EX[cur.ex] && EX[cur.ex].unilateral ? ' (per side)' : ''}</label><input id="pl-r-${p.patternId}" type="number" inputmode="numeric" min="0" max="100" data-pl="reps" data-pid="${p.patternId}" value="${esc(cur.reps)}"></div></div>`;
+  }).join('')}
+  <button class="btn pri wide" data-act="place-go">Finish placement</button>`;
+}
+
+// ------------------------------------------------------------------ meso start
+function viewMesoStart() {
+  const nm = ui.nextMeso;
+  if (nm.buildWeeks == null) nm.buildWeeks = S.profile.buildWeeks;
+  return `<div class="card"><h2>Mesocycle ${S.meso.index} cleared</h2>
+  <p class="mute">The deload week is done. Choose up to 2 focus muscles for mesocycle ${S.meso.index + 1}. Focus muscles get more weekly sets (+2 every 2 weeks while your reps go up, up to 20). The other muscles drop to maintenance volume, so sessions get shorter. Choose none to train all muscles evenly.</p>
+  <div class="chips">${S.profile.enabledMuscles.map((m) => `<button class="chip" data-act="focus" data-v="${m}" aria-pressed="${nm.focus.includes(m)}">${MLABEL[m]}</button>`).join('')}</div>
+  <div class="field"><label for="nm-bw">Build weeks</label><select id="nm-bw">${[4, 5, 6].map((w) => `<option ${nm.buildWeeks === w ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
+  <button class="btn pri wide" data-act="meso-go">Start mesocycle ${S.meso.index + 1}</button></div>`;
+}
+
+// ------------------------------------------------------------------ quest board
+const RD = [['sleep', 'Sleep quality', 'poor', 'great'], ['soreness', 'Soreness', 'very sore', 'none'], ['fatigue', 'Energy', 'drained', 'fresh'], ['stress', 'Stress', 'high', 'low']];
+function readinessMean() { const v = Object.values(ui.readiness).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+function getQuests() {
+  const k = [todayKey(), S.log.length, S.micro.index, S.micro.sessionsDone, S.meso.index].join('|');
+  if (ui.qkey !== k) { ui.quests = E.generateQuests(S, LIB, { dateKey: todayKey() }); ui.qkey = k; }
+  return ui.quests;
+}
+function mesoLine() {
+  const m = S.meso;
+  const phase = S.micro.deload ? `Deload week${m.reactive ? ' (early: stalls or low readiness)' : ''}` : `Build week ${Math.min(m.week + 1, m.buildWeeks)} of ${m.buildWeeks}${m.postDeload ? ' · easy week (RIR 3)' : ''}`;
+  return `Mesocycle ${m.index} · ${phase} · Session ${S.micro.sessionsDone + 1} of ${C.MICRO_SESSIONS}`;
+}
+function viewQuestBoard() {
+  const qs = getQuests();
+  const rm = readinessMean();
+  const low = rm != null && rm <= C.READINESS_LOW;
+  const sq = E.sideQuests(todayKey());
+  const claimed = S.sideQuestLog[todayKey()] || [];
+  const focus = S.meso.focus.length ? S.meso.focus.map((m) => MLABEL[m]).join(', ') : 'none (all muscles even)';
+  return `<div class="card"><h2>Daily quest</h2><div class="mute small">${esc(mesoLine())}</div><div class="small" style="margin-top:6px">Focus: ${esc(focus)}</div></div>
+  <details class="card" ${ui.rdOpen ? 'open' : ''} id="rdbox"><summary><h3>Readiness check <span class="small mute">(optional${rm != null ? ' · ' + (Math.round(rm * 10) / 10) + '/5' : ''})</span></h3></summary>
+  <p class="small mute">5 is best. A low score suggests the short quest and counts a gain from this session at half weight. It never lowers your targets.</p>
+  ${RD.map(([k, lab, lo, hi]) => `<div class="field"><label>${lab} <span class="small">(1 ${lo} · 5 ${hi})</span></label><div class="seg">${[1, 2, 3, 4, 5].map((v) =>
+    `<button data-act="rd" data-k="${k}" data-v="${v}" aria-pressed="${ui.readiness[k] === v}">${v}</button>`).join('')}</div></div>`).join('')}
+  </details>${low ? '<p class="small" style="color:var(--cy);margin:-6px 0 14px">Low readiness today. Take the shortest quest. Your targets stay the same.</p>' : ''}
+  <div class="card"><h3>Pick one quest</h3><p class="small mute">All three give the same hard sets to every muscle. They differ only in time, technique and variation.${qs[0].deload ? ' Deload week: half the sets, stop 3 reps short of failure.' : ''}</p>
+  ${qs.map((q) => {
+    const open = ui.open[q.id];
+    return `<div class="q ${q.short ? 'short' : ''}"><div class="hd"><h3>${esc(q.label)}</h3>${q.short ? '<span class="pill on">Shortest</span>' : ''}<span class="dur">${q.durationMin} min</span></div>
+    <div class="small mute">${esc(q.summary)}</div>
+    ${open ? `<ul>${q.blocks.map((b) => `<li>${b.type === 'superset' ? 'Superset: ' : b.type === 'drop' ? 'Drop: ' : ''}${b.items.map((it) => `${esc(exName(it.exerciseId))} ${it.sets.length + (it.drop ? 1 : 0)}×`).join(' + ')}</li>`).join('')}</ul>` : ''}
+    <div class="btns"><button class="btn ghost" data-act="qopen" data-v="${esc(q.id)}">${open ? 'Hide' : 'Preview'}</button><button class="btn pri" data-act="qstart" data-v="${esc(q.id)}">Start ${esc(q.label)}</button></div></div>`;
+  }).join('')}</div>
+  <div class="card"><h3>Side quests <span class="small mute">(same for every quest, optional, +${C.XP_SIDE_QUEST} XP each)</span></h3>
+  ${sq.map((s) => { const done = claimed.includes(s.id) || ui.side.includes(s.id); return `<div class="btns" style="margin-top:6px"><button class="chip" data-act="side" data-v="${s.id}" aria-pressed="${done}" ${claimed.includes(s.id) ? 'disabled' : ''}>${done ? '✓ ' : ''}${esc(s.title)}</button></div>`; }).join('')}
+  <p class="small mute">Side quests are claimed when you finish today's quest.</p></div>`;
+}
+
+// ------------------------------------------------------------------ active session
+const ekey = (pid, k, drop) => pid + '|' + k + '|' + (drop ? 'd' : 'm');
+function startQuest(id) {
+  const q = (ui.quests || []).find((x) => x.id === id);
+  if (!q) return;
+  ui.active = { option: q, dateKey: todayKey(), started: Date.now(), e: {}, readiness: { ...ui.readiness } };
+  saveDraft();
+}
+function rows(block) {
+  // superset rows alternate A1, B1, A2, B2 ...
+  const out = [];
+  if (block.type === 'superset') {
+    const [a, b] = block.items;
+    const n = Math.max(a.sets.length, b.sets.length);
+    for (let i = 0; i < n; i++) { if (a.sets[i]) out.push([a, a.sets[i], false, 'A']); if (b.sets[i]) out.push([b, b.sets[i], false, 'B']); }
+  } else block.items.forEach((it) => { it.sets.forEach((s) => out.push([it, s, false])); if (it.drop) out.push([it, { setIndex: it.sets.length, targetReps: it.drop.targetReps, targetRir: it.drop.targetRir }, true]); });
+  return out;
+}
+function setRow(it, s, drop, letter) {
+  const k = ekey(it.patternId, s.setIndex, drop);
+  const v = ui.active.e[k] || {};
+  const exid = drop ? it.drop.exerciseId : it.exerciseId;
+  const uni = EX[exid] && EX[exid].unilateral ? '/side' : '';
+  let cal = '';
+  if (s.calibration && !drop) {
+    cal = `<div class="cal"><b>Calibration set.</b> Do ${s.targetReps} reps. Stop and guess how many more you could do (predicted RIR). Then keep going to failure and enter the extra reps. This measures how accurate your RIR guesses are.
+    <div class="grid2"><div class="field"><label for="pr-${esc(k)}">Predicted RIR</label><input id="pr-${esc(k)}" type="number" inputmode="numeric" min="0" max="10" data-in="pr" data-k="${esc(k)}" value="${esc(v.pr ?? '')}"></div>
+    <div class="field"><label for="xr-${esc(k)}">Extra reps to failure</label><input id="xr-${esc(k)}" type="number" inputmode="numeric" min="0" max="50" data-in="xr" data-k="${esc(k)}" value="${esc(v.xr ?? '')}"></div></div></div>`;
+  }
+  return `<div class="set ${v.done ? 'done' : ''} ${v.skip ? 'skip' : ''}" data-row="${esc(k)}">
+    <span class="tg">${drop ? 'Drop' : (letter || 'Set ') + s.setIndex}</span>
+    <span class="small">${drop ? esc(exName(exid)) + '<br>' : ''}<b>${s.targetReps}</b>${uni} reps<br><span class="mute">RIR ${s.calibration && !drop ? '0 (test)' : s.targetRir}</span></span>
+    <input type="number" inputmode="numeric" min="0" max="100" aria-label="Reps" placeholder="${s.targetReps}" data-in="reps" data-k="${esc(k)}" value="${esc(v.reps ?? '')}">
+    ${s.calibration && !drop ? '<span class="small mute">see below</span>' : `<select aria-label="RIR" data-in="rir" data-k="${esc(k)}">${['', 0, 1, 2, 3, 4, 5].map((r) => `<option value="${r}" ${String(v.rir ?? '') === String(r) ? 'selected' : ''}>${r === '' ? 'RIR' : r + (r === 5 ? '+' : '')}</option>`).join('')}</select>`}
+    <button class="ok" data-act="setdone" data-k="${esc(k)}" data-rest="${drop ? 0 : 1}">${v.done ? 'Done' : v.skip ? 'Skipped' : 'Log'}</button>
+  </div>${cal}`;
+}
+function viewSession() {
+  const a = ui.active, q = a.option;
+  document.getElementById('app').style.paddingBottom = '190px';
+  const done = Object.values(a.e).filter((x) => x.done).length;
+  const total = q.blocks.reduce((s, b) => s + rows(b).length, 0);
+  return `<div class="card"><h2>${esc(q.label)}</h2><div class="small mute">${esc(q.summary)} · about ${q.durationMin} min · ${done}/${total} sets logged</div>
+  <p class="small mute">Warm up for ${C.WARMUP_MIN} minutes first. Enter the reps that you did and your reps in reserve (RIR: how many more good reps you could have done). Rest ${C.REST_SEC} s after each set${q.blocks.some((b) => b.type === 'superset') ? ', and in a superset go straight to the partner exercise, then rest' : ''}.</p></div>
+  ${q.blocks.map((b) => `<div class="blk"><div class="t">${esc(TYPE[b.type])}</div>
+    ${b.items.map((it, ii) => `<div class="ex"><div class="nm">${b.type === 'superset' ? (ii ? 'B · ' : 'A · ') : ''}${esc(exName(it.exerciseId))}</div><div class="small mute">${esc(PAT[it.patternId].name)} · tier ${it.tier}/${PAT[it.patternId].tiers.length}${EX[it.exerciseId] && EX[it.exerciseId].lengthened ? ' · stretch focus' : ''}</div>
+      <details><summary class="small mute">Form cues</summary><ul class="cue">${(EX[it.exerciseId] ? EX[it.exerciseId].cues : []).map((c) => `<li>${esc(c)}</li>`).join('')}</ul></details></div>`).join('')}
+    ${rows(b).map(([it, s, drop, letter]) => setRow(it, s, drop, letter)).join('')}</div>`).join('')}
+  <div class="btns"><button class="btn pri" data-act="finish">Finish quest</button><button class="btn bad" data-act="abandon">Abandon</button></div>
+  <p class="small mute">A set that you do not log counts as skipped. Up to ${C.CARRY_MAX} skipped sets per movement move to your next session this week.</p>`;
+}
+function buildLog() {
+  const a = ui.active, q = a.option;
+  const sets = [];
+  q.blocks.forEach((b) => b.items.forEach((it) => {
+    it.sets.forEach((s) => {
+      const v = a.e[ekey(it.patternId, s.setIndex, false)] || {};
+      const reps = num(v.reps);
+      const ok = v.done && reps != null;
+      if (s.calibration) {
+        const pr = num(v.pr), xr = num(v.xr);
+        sets.push({ patternId: it.patternId, exerciseId: it.exerciseId, setIndex: s.setIndex, reps: ok ? reps : null, rir: ok && pr != null ? pr : (ok ? 0 : null), isDrop: false, skipped: !ok,
+          calibration: ok && pr != null && xr != null ? { predictedRir: pr, extraReps: xr } : null });
+      } else sets.push({ patternId: it.patternId, exerciseId: it.exerciseId, setIndex: s.setIndex, reps: ok ? reps : null, rir: ok ? num(v.rir) ?? s.targetRir : null, isDrop: false, skipped: !ok, calibration: null });
+    });
+    if (it.drop) {
+      const v = a.e[ekey(it.patternId, it.sets.length, true)] || {};
+      const reps = num(v.reps); const ok = v.done && reps != null;
+      sets.push({ patternId: it.patternId, exerciseId: it.drop.exerciseId, setIndex: it.sets.length, reps: ok ? reps : null, rir: ok ? num(v.rir) ?? it.drop.targetRir : null, isDrop: true, skipped: !ok, calibration: null });
+    }
+  }));
+  const r = a.readiness || {};
+  const hasR = ['sleep', 'soreness', 'fatigue', 'stress'].some((k) => r[k] != null);
+  return { dateKey: todayKey(), optionId: q.id, readiness: hasR ? r : null, sets, sideQuests: ui.side.slice() };
+}
+const num = (v) => (v === '' || v == null || isNaN(Number(v)) ? null : Number(v));
+
+const STATUS = {
+  up: (p) => `${p}: capacity up. Next targets rise by at most 1 rep per set.`,
+  hold: (p) => `${p}: inside the normal day-to-day range. Same targets next time.`,
+  below: (p) => `${p}: more than 10% under expectation. First time, so the app holds your targets.`,
+  cut: (p) => `${p}: second low session in a row. Targets are lowered to your real level.`,
+  tierUp: (p, e) => `${p}: new tier unlocked → ${exName(e.exerciseId)}.`,
+  tierDown: (p, e) => `${p}: moved down to tier ${e.tier} to keep reps in the 8 to 20 range.`
+};
+const GROUP = { up: 'Capacity up (next targets rise by at most 1 rep per set)', hold: 'Normal day-to-day range (same targets next time)', below: 'More than 10% under expectation, first time (targets held)', cut: 'Second low session in a row (targets lowered to your real level)' };
+function resultModal(events, title) {
+  const lines = [];
+  let xp = 0;
+  const groups = {};
+  events.forEach((e) => { if (GROUP[e.type]) (groups[e.type] = groups[e.type] || []).push(PAT[e.patternId].name.replace(/ ladder$/, '')); });
+  Object.keys(GROUP).forEach((k) => { if (groups[k]) lines.push(GROUP[k] + ': ' + groups[k].join(', ') + '.'); });
+  events.forEach((e) => {
+    const p = e.patternId ? PAT[e.patternId].name : '';
+    if (e.type === 'xp') xp += e.amount;
+    else if (GROUP[e.type]) { /* grouped above */ }
+    else if (STATUS[e.type]) lines.push(STATUS[e.type](p, e));
+    else if (e.type === 'rankUp') lines.push(`<b style="color:var(--cy)">Rank up: ${esc(p)} ${e.from} → ${e.to}</b>`);
+    else if (e.type === 'rankDown') lines.push(`${esc(p)} rank ${e.from} → ${e.to}.`);
+    else if (e.type === 'levelUp') lines.unshift(`<b style="color:var(--cy)">Level up! Lv ${e.from} → Lv ${e.to}</b>`);
+    else if (e.type === 'calibration') lines.push(`RIR calibration: your guess was off by ${e.error > 0 ? '+' : ''}${e.error} reps. New correction: ${e.bias > 0 ? '+' : ''}${e.bias}.`);
+    else if (e.type === 'microComplete') lines.push(e.complete ? 'Week complete. Streak +1.' : 'Week closed with missed sessions. Streak reset.');
+    else if (e.type === 'deloadNext') lines.push(`<b>Next week is a deload</b> (${e.reason === 'planned' ? 'end of the build phase' : e.reason === 'readiness' ? 'low readiness all week' : 'stalls on ' + e.muscles.map((m) => MLABEL[m]).join(', ')}): half the sets, RIR 3.`);
+    else if (e.type === 'mesoComplete') lines.push('<b>Mesocycle complete.</b> Choose your next focus on the Quest tab.');
+    else if (e.type === 'ramp') lines.push(`${MLABEL[e.muscle]}: weekly sets ${e.from} → ${e.to}.`);
+    else if (e.type === 'timeCap') lines.push(`${MLABEL[e.muscle]}: more sets would not fit your session time, so volume stays the same.`);
+  });
+  modal(title, `<p style="font-family:var(--hd);font-size:28px;color:var(--cy);margin:4px 0">+${xp} XP</p><ul>${lines.map((l) => `<li style="margin:6px 0">${l.startsWith('<b') ? l : esc(l)}</li>`).join('')}</ul>`, [{ label: 'Continue', act: 'close', pri: true }]);
+}
+
+// ------------------------------------------------------------------ skills / volume / log
+function viewSkills() {
+  const ids = E.usablePatterns(S, LIB).filter((id) => S.patterns[id]);
+  return `<div class="card"><h2>Skill ranks</h2><p class="small mute">Rank comes from your tier on each ladder and your smoothed capacity (estimated reps to failure). One bad day cannot lower it.</p>
+  ${ids.map((id) => {
+    const ps = S.patterns[id], p = PAT[id], pr = E.patternProgress(S, LIB, id), rk = E.rankFromProgress(pr);
+    const open = ui.ladder[id];
+    return `<div class="sk">${emblem(rk, 44)}<div><b>${esc(p.name)}</b><div class="small mute">${esc(exName(ps.exerciseId))} · tier ${ps.tier}/${p.tiers.length} · ~${Math.round(ps.C)} reps to failure${ps.pendingLow != null ? ' · watch: 1 low session' : ''}</div><div class="bar" style="margin-top:6px"><i style="width:${Math.round(pr * 100)}%"></i></div></div><button class="btn ghost" data-act="ladder" data-v="${id}" aria-expanded="${!!open}">${open ? 'Hide' : 'Ladder'}</button></div>
+    ${open ? `<div class="ladder">${p.tiers.map((t) => `<div class="${t.tier === ps.tier ? 'cur' : t.tier > ps.tier ? 'lock' : ''}">T${t.tier} · ${t.exercises.map((x) => esc(x.name) + (x.lengthened ? ' (stretch)' : '')).join(' / ')}</div>`).join('')}</div>` : ''}`;
+  }).join('')}</div>`;
+}
+function viewVolume() {
+  const T = E.weeklyTargets(S, LIB), done = E.microDone(S, LIB), plan = E.microPlanned(S, LIB);
+  const max = Math.max(20, ...E.MUSCLES.map((m) => Math.max(plan[m], done[m])));
+  const focus = S.meso.focus;
+  return `<div class="card"><h2>Muscle matrix</h2><p class="small mute">Hard sets this week per muscle. Secondary muscles count half a set. The bar shows sets done, the line shows this week's plan. Numbers: done/planned · weekly target.</p>
+  ${E.MUSCLES.filter((m) => S.profile.enabledMuscles.includes(m)).map((m) => `<div class="mrow"><span>${MLABEL[m]}${focus.includes(m) ? ' <span class="pill on">focus</span>' : focus.length ? ' <span class="small mute">maint.</span>' : ''}</span><div class="bar"><i style="width:${Math.min(100, Math.round(100 * done[m] / max))}%;background:${done[m] >= plan[m] - 0.01 ? 'var(--ok)' : 'var(--blue)'}"></i><s style="left:${Math.min(99, Math.round(100 * plan[m] / max))}%"></s></div><span class="small">${fmt(done[m])}/${fmt(plan[m])} · ${T[m]}</span></div>`).join('')}
+  </div>
+  <div class="card"><h3>Engine status</h3><ul class="small mute">
+  <li>RIR correction: ${S.calibration.bias > 0 ? '+' : ''}${S.calibration.bias} rep${S.calibration.samples.length ? ` (from ${S.calibration.samples.length} calibration set${S.calibration.samples.length > 1 ? 's' : ''})` : ' (default until your first calibration set)'}</li>
+  <li>Mesocycle ${S.meso.index}, build week ${S.meso.week} of ${S.meso.buildWeeks} done${S.micro.deload ? ', deload week now' : ''}</li>
+  <li>Streak: ${S.streak} full week${S.streak === 1 ? '' : 's'}</li></ul></div>`;
+}
+const fmt = (v) => (Math.round(v * 10) / 10).toString();
+function viewLog() {
+  const rec = [...(S.placements || []), ...S.log].sort((a, b) => (a.dateKey < b.dateKey ? -1 : 1)).reverse().slice(0, 40);
+  return `<div class="card"><h2>Quest log</h2>${rec.length ? rec.map((r) => r.type === 'placement'
+    ? `<details><summary><b>${esc(r.dateKey)}</b>&nbsp;· placement test</summary><ul class="small mute">${r.results.map((x) => `<li>${esc(exName(x.exerciseId))}: ${x.reps} reps</li>`).join('')}</ul></details>`
+    : `<details><summary><b>${esc(r.dateKey)}</b>&nbsp;· M${r.meso} week ${r.micro} session ${r.session}${r.deload ? ' · deload' : ''}</summary><ul class="small mute">${r.sets.map((x) => `<li>${esc(exName(x.exerciseId))}${x.isDrop ? ' (drop)' : ''}: ${x.skipped ? 'skipped' : x.reps + ' reps, RIR ' + x.rir}</li>`).join('')}</ul></details>`).join('') : '<p class="mute">No sessions yet.</p>'}</div>`;
+}
+
+// ------------------------------------------------------------------ settings
+const SOURCES = [
+  ['Weekly hard sets per muscle start at 10 and ramp toward 12 to 20', 'Evidence + inference', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8884877/'],
+  ['Stop 1 to 3 reps short of failure (RIR 1 to 3)', 'Evidence', 'https://pubmed.ncbi.nlm.nih.gov/36334240/'],
+  ['RIR guesses are about 1 rep low, so +1 correction until calibrated', 'Evidence', 'https://pubmed.ncbi.nlm.nih.gov/34542869/'],
+  ['Rest 90 s between sets', 'Evidence', 'https://pubmed.ncbi.nlm.nih.gov/39205815/'],
+  ['Agonist and antagonist supersets keep volume and save time', 'Evidence', 'https://eprints.leedsbeckett.ac.uk/id/eprint/11908'],
+  ['Drop sets: similar growth in less time', 'Evidence', 'https://pubmed.ncbi.nlm.nih.gov/37523092/'],
+  ['More reps on the same variation work like more load', 'Evidence', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9528903/'],
+  ['Push-ups build muscle like bench press at matched load', 'Evidence', 'https://pubmed.ncbi.nlm.nih.gov/29541130/'],
+  ['Non-focus muscles keep size at one-third volume (ages 20 to 35)', 'Evidence', 'https://pubmed.ncbi.nlm.nih.gov/21131862/'],
+  ['Deload: fewer sets, further from failure, same exercises', 'Expert consensus', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10511399/'],
+  ['A falling RIR plan gave no extra growth over constant RIR', 'Evidence', 'https://link.springer.com/article/10.1007/s42978-025-00338-8'],
+  ['Adding sets every 2 weeks: at most a small extra size gain', 'Evidence', 'https://pubmed.ncbi.nlm.nih.gov/37796222/'],
+  ['Hold once before a cut: rep counts vary more than 10% day to day', 'Inference', 'https://hrcak.srce.hr/348329'],
+  ['Mesocycle length, stall rules, step cap, drop counting, set fatigue factor', 'Design (no direct study)', '']
+];
+function viewSettings() {
+  const p = S.profile;
+  return `<div class="card"><h2>Settings</h2>
+  <div class="field"><label for="st-name">Player name</label><input id="st-name" type="text" maxlength="40" value="${esc(p.name)}"></div>
+  <div class="field"><label for="st-age">Age</label><input id="st-age" type="number" inputmode="numeric" min="13" max="100" value="${esc(p.age ?? '')}"></div>
+  <div class="field"><label>Equipment</label><div class="chips">${Object.keys(EQLABEL).map((k) => `<button class="chip" data-act="st-eq" data-v="${k}" aria-pressed="${p.equipment.includes(k)}">${EQLABEL[k]}</button>`).join('')}</div></div>
+  <div class="field"><label>Muscles to train</label><div class="chips">${E.MUSCLES.map((m) => `<button class="chip" data-act="st-m" data-v="${m}" aria-pressed="${p.enabledMuscles.includes(m)}">${MLABEL[m]}</button>`).join('')}</div></div>
+  <div class="field"><label for="st-bw">Build weeks (used from the next mesocycle)</label><select id="st-bw">${[4, 5, 6].map((w) => `<option ${p.buildWeeks === w ? 'selected' : ''}>${w}</option>`).join('')}</select></div>
+  <div class="btns"><button class="btn pri" data-act="st-save">Save settings</button><button class="btn ghost" data-act="retest">Redo placement test</button></div></div>
+  <div class="card"><h3>Backup</h3><p class="small mute">Your data lives only in this browser${isArtifact ? '. Browser storage inside a Claude page can be cleared, so export a backup often' : ''}. The backup is a .json file that you can import on any device.</p>
+  <div class="btns"><button class="btn" data-act="export">Export backup</button><button class="btn ghost" data-act="copy">Copy backup text</button><label class="btn ghost" for="imp" style="display:inline-flex;align-items:center">Import backup</label><input id="imp" type="file" accept=".json,application/json" hidden></div>
+  <details style="margin-top:8px"><summary class="small mute">Import from pasted text</summary><textarea id="imptext" aria-label="Backup text"></textarea><div class="btns"><button class="btn ghost" data-act="imptext">Import pasted text</button></div></details></div>
+  <div class="card"><h3>How the engine decides</h3><ul class="small">${SOURCES.map(([r, b, u]) => `<li style="margin:6px 0">${esc(r)} <span class="mute">· ${esc(b)}${u ? ` · <a href="${u}" style="color:var(--cy)">source</a>` : ''}</span></li>`).join('')}</ul></div>
+  <div class="card"><h3>Danger zone</h3><button class="btn bad" data-act="reset">Delete all data</button></div>`;
+}
+
+// ------------------------------------------------------------------ render
+function view() {
+  document.getElementById('app').style.paddingBottom = '';
+  if (!S) return viewOnboarding();
+  if (ui.tab === 'quest') {
+    if (S.needsPlacement) return viewPlacement();
+    if (S.pendingMesoStart) return viewMesoStart();
+    if (ui.active) return viewSession();
+    return viewQuestBoard();
+  }
+  if (S.needsPlacement && !Object.keys(S.patterns).length) return '<div class="card"><p>Finish the placement test on the Quest tab first.</p></div>';
+  if (ui.tab === 'skills') return viewSkills();
+  if (ui.tab === 'volume') return viewVolume();
+  if (ui.tab === 'log') return viewLog();
+  return viewSettings();
+}
+function render() {
+  renderChrome();
+  let html;
+  try { html = view(); } catch (e) { html = `<div class="card"><h2>Something went wrong</h2><p class="mute">${esc(e.message)}</p><p class="small mute">Export a backup in Settings and send it for a fix.</p></div>` + (S ? viewSettings() : ''); }
+  document.getElementById('app').innerHTML = (ui.banner ? `<div class="banner">${esc(ui.banner)}</div>` : '') + (!store.ok ? '<div class="banner">This browser blocks storage here. Your progress will be lost when you close the page. Export a backup after each session.</div>' : '') + html;
+  renderRest();
+}
+function modal(title, html, actions) {
+  document.getElementById('overlay').innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="card"><h2>${esc(title)}</h2>${html}<div class="btns">${actions.map((a) => `<button class="btn ${a.pri ? 'pri' : a.bad ? 'bad' : 'ghost'}" data-act="${a.act}">${esc(a.label)}</button>`).join('')}</div></div></div>`;
+}
+function closeModal() { document.getElementById('overlay').innerHTML = ''; }
+let toastT = null;
+function toast(msg) {
+  let t = document.querySelector('.toast');
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg;
+  clearTimeout(toastT); toastT = setTimeout(() => t.remove(), 2600);
+}
+
+// ------------------------------------------------------------------ rest timer
+function renderRest() {
+  const box = document.getElementById('restbox');
+  if (!ui.rest || !ui.active) { box.innerHTML = ''; return; }
+  const left = Math.max(0, Math.ceil((ui.rest.until - Date.now()) / 1000));
+  box.innerHTML = `<div class="rest" role="timer"><span>Rest</span><b id="restsec">${left}</b><span class="small mute" id="restmsg">${left ? 's' : 'Go!'}</span><span style="margin-left:auto"></span><button class="btn ghost" data-act="rest15">+15 s</button><button class="btn ghost" data-act="restx">Skip</button></div>`;
+}
+const restTimer = setInterval(() => {
+  if (!ui.rest) return;
+  const el = document.getElementById('restsec');
+  const left = Math.max(0, Math.ceil((ui.rest.until - Date.now()) / 1000));
+  if (el) el.textContent = left;
+  const m = document.getElementById('restmsg'); if (m) m.textContent = left ? 's' : 'Go!';
+  if (left <= 0 && !ui.rest.beeped) { ui.rest.beeped = true; try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
+  if (Date.now() - ui.rest.until > 20000) { ui.rest = null; renderRest(); }
+}, 500);
+
+// ------------------------------------------------------------------ actions
+async function exportBackup() {
+  const json = E.exportState(S), name = 'iron-gate-backup-' + todayKey() + '.json';
+  if (isArtifact) {
+    try {
+      const dl = await window.claude.use('downloads');
+      if (dl) { await dl.save({ filename: name, data: json }); toast('Backup saved'); return; }
+    } catch (e) { if (e && e.code === 'declined') { toast('Save cancelled'); return; } }
+    toast('Saving files is not available here. Use Copy backup text.');
+    return;
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('Backup file created');
+  } catch (e) { toast('Export failed. Use Copy backup text.'); }
+}
+function importText(txt) {
+  let st;
+  try { st = E.importState(txt); } catch (e) { toast(e.message); return; }
+  modal('Replace your data?', `<p>This backup has level ${st.level} and ${st.log.length} log entries. Your current data on this device will be replaced.</p>`, [{ label: 'Replace', act: 'imp-yes', pri: true }, { label: 'Cancel', act: 'close' }]);
+  ui.pendingImport = st;
+}
+const actions = {
+  tab(v) { ui.tab = v; window.scrollTo(0, 0); render(); },
+  'onb-eq'(v) { toggle(ui.onb.equipment, v); render(); },
+  'onb-m'(v) { toggle(ui.onb.muscles, v); render(); },
+  'onb-go'() {
+    const o = ui.onb;
+    o.name = document.getElementById('onb-name').value.trim() || 'Player';
+    o.age = num(document.getElementById('onb-age').value);
+    o.buildWeeks = Number(document.getElementById('onb-bw').value);
+    if (!o.muscles.length) { toast('Choose at least one muscle'); return; }
+    S = E.createState({ name: o.name, age: o.age, equipment: o.equipment, enabledMuscles: o.muscles, buildWeeks: o.buildWeeks }, LIB);
+    save(); render();
+  },
+  'place-go'() {
+    const plan = E.placementPlan(S, LIB);
+    const results = [];
+    for (const p of plan) {
+      const v = ui.place[p.patternId];
+      const reps = num(v && v.reps);
+      if (reps == null) { toast('Enter reps for ' + p.name); document.getElementById('pl-r-' + p.patternId)?.focus(); return; }
+      results.push({ patternId: p.patternId, exerciseId: v.ex, reps });
+    }
+    const r = E.applyPlacement(S, LIB, { dateKey: todayKey(), results });
+    S = r.state; ui.place = {}; save(); render();
+    const ranks = r.events.filter((e) => e.type === 'placement');
+    modal('Placement complete', `<p>Your starting ranks:</p><ul>${ranks.map((e) => `<li>${esc(PAT[e.patternId].name)}: <b>${e.rank}</b> · tier ${e.tier} · ~${Math.round(e.C)} reps</li>`).join('')}</ul><p class="small mute">Your first week starts on the Quest tab.</p>`, [{ label: 'To the quest board', act: 'close', pri: true }]);
+  },
+  focus(v) { const f = ui.nextMeso.focus; if (f.includes(v)) f.splice(f.indexOf(v), 1); else if (f.length < 2) f.push(v); else toast('At most 2 focus muscles'); render(); },
+  'meso-go'() {
+    ui.nextMeso.buildWeeks = Number(document.getElementById('nm-bw').value);
+    S = E.startNextMeso(S, LIB, { focus: ui.nextMeso.focus, buildWeeks: ui.nextMeso.buildWeeks });
+    ui.nextMeso = { focus: [], buildWeeks: null }; save(); render();
+  },
+  rd(v, el) { const k = el.dataset.k; ui.readiness[k] = ui.readiness[k] === Number(v) ? null : Number(v); render(); },
+  qopen(v) { ui.open[v] = !ui.open[v]; render(); },
+  qstart(v) { startQuest(v); window.scrollTo(0, 0); render(); },
+  side(v) { if (ui.side.includes(v)) ui.side.splice(ui.side.indexOf(v), 1); else ui.side.push(v); render(); },
+  setdone(_, el) {
+    const k = el.dataset.k, e = ui.active.e[k] || (ui.active.e[k] = {});
+    if (e.done) { e.done = false; e.skip = false; }
+    else if (num(e.reps) == null) { e.skip = !e.skip; }
+    else { e.done = true; e.skip = false; if (el.dataset.rest === '1') ui.rest = { until: Date.now() + C.REST_SEC * 1000 }; }
+    saveDraft(); render();
+  },
+  finish() {
+    const log = buildLog();
+    const missing = log.sets.filter((s) => s.skipped).length;
+    if (missing && !ui.confirmFinish) {
+      ui.confirmFinish = true;
+      modal('Finish with skipped sets?', `<p>${missing} set${missing > 1 ? 's are' : ' is'} not logged. ${missing > 1 ? 'They' : 'It'} will count as skipped.</p>`, [{ label: 'Finish anyway', act: 'finish', pri: true }, { label: 'Keep training', act: 'close' }]);
+      return;
+    }
+    ui.confirmFinish = false; closeModal();
+    const r = E.logSession(S, LIB, log);
+    S = r.state; ui.active = null; ui.rest = null; ui.side = []; ui.readiness = { sleep: null, soreness: null, fatigue: null, stress: null };
+    save(); saveDraft(); render();
+    resultModal(r.events, 'Quest complete');
+  },
+  abandon() { modal('Abandon this quest?', '<p>Nothing from this session will be saved. You can pick a quest again.</p>', [{ label: 'Abandon', act: 'abandon-yes', bad: true }, { label: 'Keep training', act: 'close' }]); },
+  'abandon-yes'() { ui.active = null; ui.rest = null; saveDraft(); closeModal(); render(); },
+  rest15() { if (ui.rest) { ui.rest.until += 15000; ui.rest.beeped = false; renderRest(); } },
+  restx() { ui.rest = null; renderRest(); },
+  ladder(v) { ui.ladder[v] = !ui.ladder[v]; render(); },
+  'st-eq'(v) { ui.stEq = ui.stEq || S.profile.equipment.slice(); toggle(ui.stEq, v); S = { ...S, profile: { ...S.profile, equipment: ui.stEq.slice() } }; render(); },
+  'st-m'(v) { ui.stM = ui.stM || S.profile.enabledMuscles.slice(); toggle(ui.stM, v); S = { ...S, profile: { ...S.profile, enabledMuscles: ui.stM.slice() } }; render(); },
+  'st-save'() {
+    const saved = E.importState(store.get(KEY) || E.exportState(S));
+    S = E.updateProfile(saved, LIB, { name: document.getElementById('st-name').value.trim() || 'Player', age: num(document.getElementById('st-age').value),
+      equipment: ui.stEq || S.profile.equipment, enabledMuscles: ui.stM || S.profile.enabledMuscles, buildWeeks: Number(document.getElementById('st-bw').value) });
+    ui.stEq = null; ui.stM = null; ui.qkey = ''; save(); render(); toast('Settings saved');
+  },
+  retest() { modal('Redo the placement test?', '<p>You will test each movement again. Your level, XP and mesocycle stay the same.</p>', [{ label: 'Redo test', act: 'retest-yes', pri: true }, { label: 'Cancel', act: 'close' }]); },
+  'retest-yes'() { S = E.requestRetest(S); ui.tab = 'quest'; save(); closeModal(); render(); },
+  export() { exportBackup(); },
+  async copy() { try { await navigator.clipboard.writeText(E.exportState(S)); toast('Backup text copied'); } catch (e) { toast('Copy was blocked here'); } },
+  imptext() { importText(document.getElementById('imptext').value); },
+  'imp-yes'() { S = ui.pendingImport; ui.pendingImport = null; ui.active = null; ui.qkey = ''; save(); saveDraft(); closeModal(); render(); toast('Backup imported'); },
+  reset() { modal('Delete all data?', '<p>This removes your player, log and ranks from this device. Export a backup first if you want to keep them.</p>', [{ label: 'Delete everything', act: 'reset-yes', bad: true }, { label: 'Cancel', act: 'close' }]); },
+  'reset-yes'() { store.del(KEY); store.del(DKEY); S = null; ui.active = null; ui.onb = null; ui.tab = 'quest'; closeModal(); render(); },
+  close() { ui.confirmFinish = false; closeModal(); render(); }
+};
+function toggle(arr, v) { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); }
+
+document.addEventListener('click', (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = actions[el.dataset.act];
+  if (fn) { ev.preventDefault(); fn(el.dataset.v, el); }
+});
+document.addEventListener('input', (ev) => {
+  const el = ev.target;
+  if (el.dataset.in && ui.active) {
+    const e = ui.active.e[el.dataset.k] || (ui.active.e[el.dataset.k] = {});
+    e[el.dataset.in] = el.value; saveDraft();
+  }
+  if (el.dataset.pl) { ui.place[el.dataset.pid][el.dataset.pl] = el.value; if (el.dataset.pl === 'ex') render(); }
+});
+document.addEventListener('toggle', (ev) => { if (ev.target.id === 'rdbox') ui.rdOpen = ev.target.open; }, true);
+document.addEventListener('change', (ev) => {
+  const el = ev.target;
+  if (el.dataset.in && ui.active) { const e = ui.active.e[el.dataset.k] || (ui.active.e[el.dataset.k] = {}); e[el.dataset.in] = el.value; saveDraft(); }
+  if (el.id === 'imp' && el.files && el.files[0]) { const fr = new FileReader(); fr.onload = () => importText(String(fr.result)); fr.readAsText(el.files[0]); el.value = ''; }
+});
+
+function boot() {
+  load();
+  if (S) {
+    try {
+      const r = E.closeStaleMicrocycle(S, LIB, { dateKey: todayKey() });
+      if (r.events.length) { S = r.state; save(); }
+    } catch (e) { /* keep state */ }
+    if (ui.active && ui.active.dateKey !== todayKey() && ui.active.option) ui.active.dateKey = todayKey();
+  }
+  render();
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+boot();
+}
+</script>
+</body>
+</html>
